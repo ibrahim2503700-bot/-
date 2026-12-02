@@ -942,6 +942,7 @@
                 reviewQuarters: 4
             },
             memorizedPages: [],
+            doneSurahs: [],
             // تفاصيل الأرباع (1..240): { status, reviews, lastReview, lastReviewISO, memorizedOrder, note }
             quarters: {},
             // سجل المراجعة اليومية: { "YYYY-MM-DD": [1, 2, 5] }
@@ -961,6 +962,7 @@
                 return {
                     plan: { ...defaultState.plan, ...(parsed.plan || {}) },
                     memorizedPages: Array.isArray(parsed.memorizedPages) ? parsed.memorizedPages : [],
+                    doneSurahs: Array.isArray(parsed.doneSurahs) ? parsed.doneSurahs : [],
                     quarters: parsed.quarters || {},
                     dailyReviewLog: parsed.dailyReviewLog || {}
                 };
@@ -1015,6 +1017,10 @@
                     });
                     if (!coveredByOtherSavedQuarter) {
                         pageSet.delete(p);
+                        appState.doneSurahs = (appState.doneSurahs || []).filter(id => {
+                            const sr = SURAHS_DATA[id - 1];
+                            return !(sr.startPage <= p && sr.endPage >= p);
+                        });
                     }
                 });
             }
@@ -1101,6 +1107,7 @@
                 for (let p = surah.startPage; p <= surah.endPage; p++) {
                     if (pageSet.has(p)) savedPages++;
                 }
+                if ((appState.doneSurahs || []).includes(surah.id)) savedPages = surah.totalPages;
                 const leftPages = Math.max(0, surah.totalPages - savedPages);
                 const percent = Math.min(100, Math.round((savedPages / surah.totalPages) * 100));
                 const leftAyahs = leftPages === 0 ? 0 : Math.max(1, Math.round((leftPages / surah.totalPages) * surah.ayahs));
@@ -1712,15 +1719,24 @@
             if (!surah) return;
             const clamped = Math.min(surah.totalPages, Math.max(0, Math.round(targetCount)));
             const pageSet = new Set(appState.memorizedPages);
+            const doneSet = new Set(appState.doneSurahs || []);
+
+            // حالة السورة تُحفظ مستقلة، لأن السور القصيرة قد تتشارك صفحة واحدة
+            if (clamped === surah.totalPages) doneSet.add(surahId); else doneSet.delete(surahId);
 
             for (let p = surah.startPage; p <= surah.endPage; p++) {
-                pageSet.delete(p);
-            }
-            for (let i = 0; i < clamped; i++) {
-                pageSet.add(surah.startPage + i);
+                const others = SURAHS_DATA.filter(o => o.id !== surahId && o.startPage <= p && o.endPage >= p);
+                if (p - surah.startPage < clamped) {
+                    // الصفحة المشتركة لا تُحسب محفوظة إلا إذا اكتملت كل السور التي عليها
+                    if (others.every(o => doneSet.has(o.id))) pageSet.add(p);
+                } else {
+                    if (pageSet.has(p)) others.forEach(o => { if (o.totalPages === 1) doneSet.add(o.id); });
+                    pageSet.delete(p);
+                }
             }
 
             appState.memorizedPages = Array.from(pageSet).sort((a, b) => a - b);
+            appState.doneSurahs = Array.from(doneSet);
             syncQuartersFromPagesChange();
             saveState();
             refreshAllUI();
@@ -2101,6 +2117,7 @@
                     appState = {
                         plan: { ...defaultState.plan, ...(imported.plan || {}) },
                         memorizedPages: Array.isArray(imported.memorizedPages) ? imported.memorizedPages : [],
+                        doneSurahs: Array.isArray(imported.doneSurahs) ? imported.doneSurahs : [],
                         quarters: imported.quarters || {},
                         dailyReviewLog: imported.dailyReviewLog || {}
                     };
