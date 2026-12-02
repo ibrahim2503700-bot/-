@@ -112,6 +112,9 @@
                         <span>🔁</span> المراجعة اليومية
                         <span id="navReviewBadge" class="bg-amber-500 text-emerald-950 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
                     </button>
+                    <button onclick="switchTab('daily-test')" data-tab="daily-test" class="nav-btn text-emerald-100 hover:bg-emerald-900 px-3.5 py-2 rounded-xl text-xs lg:text-sm font-bold transition-all flex items-center gap-1.5">
+                        <span>🎯</span> اختبر حفظك
+                    </button>
                     <button onclick="switchTab('quarters')" data-tab="quarters" class="nav-btn text-emerald-100 hover:bg-emerald-900 px-3.5 py-2 rounded-xl text-xs lg:text-sm font-bold transition-all flex items-center gap-1.5">
                         <span>📖</span> الأرباع (240)
                     </button>
@@ -136,6 +139,10 @@
             <span class="text-base">🔁</span>
             <span>المراجعة</span>
             <span id="mobileReviewBadge" class="absolute top-0.5 right-3 bg-amber-500 text-emerald-950 text-[9px] font-black px-1.5 rounded-full">0</span>
+        </button>
+        <button onclick="switchTab('daily-test')" data-tab="daily-test" class="nav-btn-mobile flex-1 flex flex-col items-center py-1 rounded-xl text-emerald-200 font-semibold text-[11px]">
+            <span class="text-base">🎯</span>
+            <span>اختبر حفظك</span>
         </button>
         <button onclick="switchTab('quarters')" data-tab="quarters" class="nav-btn-mobile flex-1 flex flex-col items-center py-1 rounded-xl text-emerald-200 font-semibold text-[11px]">
             <span class="text-base">📖</span>
@@ -178,6 +185,9 @@
                 <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                     <button onclick="switchTab('daily-review')" class="flex-1 sm:flex-initial bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow transition text-center">
                         🔁 ورد المراجعة اليومي
+                    </button>
+                    <button onclick="switchTab('daily-test')" class="flex-1 sm:flex-initial bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow transition text-center">
+                        🎯 اختبر حفظك
                     </button>
                     </div>
             </div>
@@ -749,6 +759,53 @@
             </div>
         </section>
 
+        <!-- ================================================================= -->
+        <!-- التبويب الجديد: اختبر حفظك اليومي (DAILY QUIZ / TASMEE)            -->
+        <!-- ================================================================= -->
+        <section id="tab-daily-test" class="tab-content hidden space-y-6">
+            <!-- رأس القسم -->
+            <div class="bg-gradient-to-l from-emerald-950 via-emerald-900 to-teal-900 rounded-2xl p-5 sm:p-6 text-white shadow-md border border-amber-500/30">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="bg-amber-500 text-emerald-950 text-xs font-black px-3 py-1 rounded-full">المُختبِر الذكي المتغير</span>
+                        <h2 class="text-xl sm:text-2xl font-black mt-2">اختبار التسميع اليومي في محفوظك</h2>
+                        <p class="text-xs sm:text-sm text-emerald-100/90 mt-1">يسألك يومياً أسئلة متغيرة من حفظك: "من قوله تعالى... إلى قوله تعالى..."، ويربط أخطاءك بالمراجعة تلقائياً.</p>
+                    </div>
+                    <div class="bg-emerald-950/80 border border-emerald-700 rounded-2xl px-4 py-3 text-center shrink-0">
+                        <span class="block text-[11px] font-bold text-amber-300">أسئلة اليوم المُتقنة</span>
+                        <span id="dtScoreDisplay" class="text-2xl font-black text-white">0</span>
+                        <span class="text-xs text-emerald-300 font-bold">سؤال</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إعدادات نطاق الاختبار -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold text-slate-600">نطاق الأسئلة:</span>
+                    <select id="dtScopeSelect" class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        <option value="all">جميع ما حفظته (شامل لكل المحفوظ)</option>
+                        <option value="recent">الحفظ الجديد والمراجعة القريبة (آخر 5 أرباع)</option>
+                        <option value="today">ما حفظته أو راجعته اليوم فقط</option>
+                        <option value="review">الأرباع التي تحتاج تثبيت ومراجعة 🔁</option>
+                    </select>
+                </div>
+
+                <button onclick="generateDynamicQuranQuestion()" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-black px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow transition flex items-center justify-center gap-2">
+                    <span>🎲</span> اعطني سؤالاً جديداً
+                </button>
+            </div>
+
+            <!-- بطاقة السؤال التفاعلية -->
+            <div id="dtQuestionCard" class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
+                <div class="p-8 text-center space-y-3">
+                    <span class="text-4xl block">📖</span>
+                    <h3 class="text-base sm:text-lg font-black text-emerald-950">جاهز لاختبار تثبيت حفظك؟</h3>
+                    <p class="text-xs text-slate-500 max-w-md mx-auto">اضغط على زر "اعطني سؤالاً جديداً" ليقوم النظام بسحب موضع عشوائي متغير من الصفحات التي حفظتها.</p>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- إشعار عائم (Toast) -->
@@ -946,7 +1003,9 @@
             // تفاصيل الأرباع (1..240): { status, reviews, lastReview, lastReviewISO, memorizedOrder, note }
             quarters: {},
             // سجل المراجعة اليومية: { "YYYY-MM-DD": [1, 2, 5] }
-            dailyReviewLog: {}
+            dailyReviewLog: {},
+            // سجل درجات الاختبار اليومي: { "YYYY-MM-DD": 3 }
+            dailyTestScore: {}
         };
 
         let appState = loadState();
@@ -964,7 +1023,8 @@
                     memorizedPages: Array.isArray(parsed.memorizedPages) ? parsed.memorizedPages : [],
                     doneSurahs: Array.isArray(parsed.doneSurahs) ? parsed.doneSurahs : [],
                     quarters: parsed.quarters || {},
-                    dailyReviewLog: parsed.dailyReviewLog || {}
+                    dailyReviewLog: parsed.dailyReviewLog || {},
+                    dailyTestScore: parsed.dailyTestScore || {}
                 };
             } catch (e) {
                 return JSON.parse(JSON.stringify(defaultState));
@@ -1612,6 +1672,10 @@
             if (cur && cur.id === 'tab-quarters') renderQuartersList();
             if (cur && cur.id === 'tab-surahs') renderSurahsTable(stats);
             renderNextMemo();
+            const dtScoreEl = document.getElementById('dtScoreDisplay');
+            if (dtScoreEl) {
+                dtScoreEl.textContent = (appState.dailyTestScore && appState.dailyTestScore[getTodayISO()]) || 0;
+            }
         }
 
         // =========================================================================
@@ -2119,7 +2183,8 @@
                         memorizedPages: Array.isArray(imported.memorizedPages) ? imported.memorizedPages : [],
                         doneSurahs: Array.isArray(imported.doneSurahs) ? imported.doneSurahs : [],
                         quarters: imported.quarters || {},
-                        dailyReviewLog: imported.dailyReviewLog || {}
+                        dailyReviewLog: imported.dailyReviewLog || {},
+                        dailyTestScore: imported.dailyTestScore || {}
                     };
                     saveState();
                     initSettingsForm();
@@ -2231,6 +2296,254 @@
         if (isIOS && !isStandalone()) showInstallBtn(true);
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+        }
+
+        // =========================================================================
+        // 13. محرك الاختبار اليومي المتغير ("من قوله تعالى... إلى قوله تعالى...")
+        // =========================================================================
+        const quranPageCache = {};
+        let currentTestQuestion = null;
+        let lastQuestionSignature = '';
+
+        async function fetchQuranPageAyahs(pageNumber) {
+            if (quranPageCache[pageNumber]) return quranPageCache[pageNumber];
+            const res = await fetch(`https://api.alquran.cloud/v1/page/${pageNumber}/quran-uthmani`);
+            const json = await res.json();
+            if (json && json.code === 200 && json.data && Array.isArray(json.data.ayahs)) {
+                quranPageCache[pageNumber] = json.data.ayahs;
+                return json.data.ayahs;
+            }
+            throw new Error("تعذر جلب الآيات");
+        }
+
+        function getCandidatePagesForTest(scope) {
+            const allSavedPages = appState.memorizedPages || [];
+            if (allSavedPages.length === 0) return [];
+
+            if (scope === 'all') {
+                return allSavedPages;
+            }
+
+            const memorizedQuarters = QUARTERS_META.filter(q => {
+                const st = getQuarterData(q.id).status;
+                return st === 'mastered' || st === 'review';
+            });
+
+            if (scope === 'today') {
+                const todayISO = getTodayISO();
+                const todayPages = new Set();
+                memorizedQuarters
+                    .filter(q => getQuarterData(q.id).lastReviewISO === todayISO)
+                    .forEach(q => q.pages.forEach(p => todayPages.add(p)));
+                (appState.dailyReviewLog[todayISO] || []).forEach(qId => {
+                    const qMeta = QUARTERS_META[qId - 1];
+                    if (qMeta) qMeta.pages.forEach(p => todayPages.add(p));
+                });
+                return Array.from(todayPages);
+            }
+
+            if (scope === 'review') {
+                const revPages = new Set();
+                memorizedQuarters
+                    .filter(q => getQuarterData(q.id).status === 'review')
+                    .forEach(q => q.pages.forEach(p => revPages.add(p)));
+                return revPages.size > 0 ? Array.from(revPages) : allSavedPages;
+            }
+
+            if (scope === 'recent') {
+                const sortedRecent = [...memorizedQuarters].sort((a, b) => {
+                    const oA = getQuarterData(a.id).memorizedOrder || a.id;
+                    const oB = getQuarterData(b.id).memorizedOrder || b.id;
+                    return oB - oA;
+                }).slice(0, 5);
+                const recPages = new Set();
+                sortedRecent.forEach(q => q.pages.forEach(p => recPages.add(p)));
+                return recPages.size > 0 ? Array.from(recPages) : allSavedPages;
+            }
+
+            return allSavedPages;
+        }
+
+        async function generateDynamicQuranQuestion() {
+            const card = document.getElementById('dtQuestionCard');
+            const scope = document.getElementById('dtScopeSelect').value;
+            const candidatePages = getCandidatePagesForTest(scope);
+
+            if (candidatePages.length === 0) {
+                const emptyMsg = scope === 'today'
+                    ? 'لم تسجل حفظاً أو مراجعة جديدة اليوم بعد. اختر "جميع ما حفظته" لاختبارك في محفوظك السابق.'
+                    : 'سجّل ما تحفظه أولاً من تبويب الأرباع أو السور، ثم عُد للاختبار.';
+                card.innerHTML = `
+                    <div class="p-8 text-center space-y-3 bg-amber-50/50">
+                        <span class="text-4xl block">⚠️</span>
+                        <h3 class="text-base font-black text-amber-950">لا توجد صفحات متاحة في هذا النطاق حالياً</h3>
+                        <p class="text-xs text-slate-600">${emptyMsg}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            card.innerHTML = `
+                <div class="p-10 text-center space-y-3">
+                    <div class="w-10 h-10 border-4 border-emerald-700 border-t-amber-500 rounded-full animate-spin mx-auto"></div>
+                    <p class="text-xs font-bold text-emerald-900">جاري اختيار موضع متغير من حفظك...</p>
+                </div>
+            `;
+
+            try {
+                let chosen = null;
+                for (let attempt = 0; attempt < 5; attempt++) {
+                    const randomPage = candidatePages[Math.floor(Math.random() * candidatePages.length)];
+                    const ayahs = await fetchQuranPageAyahs(randomPage);
+
+                    const total = ayahs.length;
+                    const startIdx = total > 4 ? Math.floor(Math.random() * (total - 3)) : 0;
+                    const span = Math.min(total - startIdx, Math.floor(Math.random() * 4) + 3); // 3 إلى 6 آيات
+                    const endIdx = startIdx + span - 1;
+
+                    const sliceAyahs = ayahs.slice(startIdx, endIdx + 1);
+                    const startAyah = sliceAyahs[0];
+                    const endAyah = sliceAyahs[sliceAyahs.length - 1];
+                    const sig = `${randomPage}-${startAyah.number}-${endAyah.number}`;
+
+                    chosen = {
+                        page: randomPage,
+                        startAyah,
+                        endAyah,
+                        sliceAyahs,
+                        sig
+                    };
+                    if (sig !== lastQuestionSignature || (candidatePages.length === 1 && total <= 4)) break;
+                }
+
+                lastQuestionSignature = chosen.sig;
+                const relatedQuarter = QUARTERS_META.find(q => q.pages.includes(chosen.page));
+
+                currentTestQuestion = {
+                    page: chosen.page,
+                    quarterId: relatedQuarter ? relatedQuarter.id : null,
+                    surahName: chosen.startAyah.surah.name,
+                    endSurahName: chosen.endAyah.surah.name,
+                    startNum: chosen.startAyah.numberInSurah,
+                    endNum: chosen.endAyah.numberInSurah,
+                    sliceAyahs: chosen.sliceAyahs
+                };
+
+                renderCurrentTestQuestion();
+            } catch (err) {
+                card.innerHTML = `
+                    <div class="p-8 text-center space-y-2 text-red-700">
+                        <p class="font-bold text-sm">تعذر الاتصال لجلب الآيات. تأكد من اتصالك بالإنترنت وحاول مجدداً.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderCurrentTestQuestion() {
+            const q = currentTestQuestion;
+            if (!q) return;
+
+            const startWords = q.sliceAyahs[0].text.split(' ');
+            const startSnippet = startWords.slice(0, Math.min(8, startWords.length)).join(' ');
+
+            const endWords = q.sliceAyahs[q.sliceAyahs.length - 1].text.split(' ');
+            const endSnippet = endWords.slice(Math.max(0, endWords.length - 8)).join(' ');
+
+            const fullTextHtml = q.sliceAyahs.map(a =>
+                `${a.text} <span class="text-amber-600 font-sans text-sm font-bold mx-1">﴿${a.numberInSurah}﴾</span>`
+            ).join(' ');
+
+            const surahTitle = q.surahName === q.endSurahName
+                ? q.surahName
+                : `${q.surahName} - ${q.endSurahName}`;
+
+            const card = document.getElementById('dtQuestionCard');
+            card.innerHTML = `
+                <div class="bg-emerald-950 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-500 text-emerald-950 text-xs font-black px-2.5 py-0.5 rounded-lg">${surahTitle}</span>
+                        <span class="text-xs text-emerald-200 font-bold">صفحة ${q.page} ${q.quarterId ? `• ربع ${q.quarterId}` : ''}</span>
+                    </div>
+                    <span class="text-xs font-bold text-amber-300">الآيات (${q.startNum} - ${q.endNum})</span>
+                </div>
+
+                <div class="p-5 sm:p-6 space-y-5">
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                        <p class="text-xs font-extrabold text-amber-900">سمّع غيباً هذا الموضع:</p>
+
+                        <div class="space-y-2">
+                            <span class="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-md">من قوله تعالى:</span>
+                            <p class="font-quran text-xl sm:text-2xl text-emerald-950 leading-relaxed">
+                                ﴿ ${startSnippet}${startWords.length > 8 ? ' ...' : ''} ﴾
+                            </p>
+                        </div>
+
+                        <div class="border-t border-amber-200/70 pt-3 space-y-2">
+                            <span class="text-[11px] font-bold text-indigo-800 bg-indigo-100 px-2.5 py-0.5 rounded-md">إلى قوله تعالى:</span>
+                            <p class="font-quran text-xl sm:text-2xl text-emerald-950 leading-relaxed">
+                                ﴿ ${endWords.length > 8 ? '... ' : ''}${endSnippet} ﴾
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- زر إظهار الإجابة -->
+                    <div id="dtRevealBtnBox" class="text-center">
+                        <button onclick="revealTestAnswer()" class="bg-emerald-800 hover:bg-emerald-900 text-white font-bold px-6 py-3 rounded-xl text-xs sm:text-sm shadow transition">
+                            👁️ إظهار الآيات للتصحيح الذاتي
+                        </button>
+                    </div>
+
+                    <!-- النص الكامل المخفي حتى يضغط المستخدم -->
+                    <div id="dtAnswerBox" class="hidden space-y-4 pt-2 border-t border-slate-200">
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+                            <span class="block text-xs font-bold text-slate-400 mb-2">النص القرآني للمراجعة والتصحيح:</span>
+                            <p class="font-quran text-xl sm:text-2xl text-slate-900 leading-loose text-justify">
+                                ${fullTextHtml}
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-100 p-3.5 rounded-2xl">
+                            <span class="text-xs font-extrabold text-slate-700">كيف كان تسميعك لهذا الموضع؟</span>
+                            <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                                <button onclick="gradeTestAnswer(true)" class="flex-1 sm:flex-initial bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-xl text-xs transition">
+                                    🌟 أتممته بإتقان (السؤال التالي)
+                                </button>
+                                <button onclick="gradeTestAnswer(false)" class="flex-1 sm:flex-initial bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition">
+                                    🔁 أخطأت (أضفه للمراجعة)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function revealTestAnswer() {
+            document.getElementById('dtRevealBtnBox').classList.add('hidden');
+            document.getElementById('dtAnswerBox').classList.remove('hidden');
+        }
+
+        function gradeTestAnswer(isMastered) {
+            const q = currentTestQuestion;
+            if (!q) return;
+
+            const todayISO = getTodayISO();
+            if (!appState.dailyTestScore) appState.dailyTestScore = {};
+
+            if (isMastered) {
+                appState.dailyTestScore[todayISO] = (appState.dailyTestScore[todayISO] || 0) + 1;
+                const scoreEl = document.getElementById('dtScoreDisplay');
+                if (scoreEl) scoreEl.textContent = appState.dailyTestScore[todayISO];
+                saveState();
+                showToast("أحسنت! تم تسجيل إتقانك لهذا الموضع 🌟");
+            } else if (q.quarterId) {
+                setQuarterStatus(q.quarterId, 'review');
+                showToast(`تم إدراج الربع (${q.quarterId}) في أولوية المراجعة العاجلة لتثبيته 🔁`, "🔁");
+            } else {
+                saveState();
+            }
+
+            generateDynamicQuranQuestion();
         }
 
         // التهيئة عند فتح الصفحة
