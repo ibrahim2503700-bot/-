@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رفيق الختمة | لوحة متابعة حفظ ومراجعة القرآن الكريم</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#022c22">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="رفيق الختمة">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <!-- خطوط جوجل العربية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        quran: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            900: '#043927',
+                            950: '#022c22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* تخصيص شريط التمرير والتأثيرات البصرية */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #059669; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #047857; }
+
+        .islamic-header {
+            background-color: #022c22;
+            background-image: radial-gradient(rgba(245, 158, 11, 0.14) 1px, transparent 1px),
+                              radial-gradient(rgba(16, 185, 129, 0.1) 1px, #022c22 1px);
+            background-size: 26px 26px;
+            background-position: 0 0, 13px 13px;
+        }
+        .tab-active {
+            background-color: #d97706;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+        }
+        .kpi-card {
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.07);
+        }
+        input[type=number]{-moz-appearance:textfield}
+        .seg{padding:.375rem .85rem;border-radius:.6rem;color:#475569;transition:.15s}
+        .seg-on{background:#fff;color:#064e3b;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-emerald-800 selection:text-white pb-24 md:pb-10">
+
+    <!-- ===================================================================== -->
+    <!-- الهيدر العلوي                                                         -->
+    <!-- ===================================================================== -->
+    <header class="islamic-header text-white shadow-lg sticky top-0 z-40 border-b border-amber-500/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+                <!-- الشعار والعنوان -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <img src="icon-192.png" alt="رفيق الختمة" class="w-11 h-11 rounded-2xl shadow-md shrink-0">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">رفيق الختمة</h1>
+                                <span class="text-[11px] font-bold bg-emerald-800/90 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-full">مصحف المدينة</span>
+                            </div>
+                            <p class="hidden sm:block text-xs text-emerald-200 mt-0.5">متابعة مترابطة بين الحفظ والمراجعة اليومية والأرباع (240) والسور (114)</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="installBtn" onclick="installApp()" class="hidden bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-extrabold px-3 py-1.5 rounded-xl shadow transition">📲 تثبيت التطبيق</button>
+                        <span class="md:hidden text-[11px] bg-emerald-900/90 border border-emerald-700 text-emerald-200 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            محفوظ
+                        </span>
+                    </div>
+                </div>
+
+                <!-- شريط التنقل (سطح المكتب والتابلت) -->
+                <nav class="hidden md:flex items-center bg-emerald-950/90 p-1.5 rounded-2xl border border-emerald-800 gap-1 flex-wrap">
+                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn tab-active px-3.5 py-2 rounded-xl text-xs lg:text-sm font-bold transition-all flex items-center gap-1.5">
+                        <span>📊</span> لوحة المتابعة
+                    </button>
+                    <button onclick="switchTab('daily-review')" data-tab="daily-review" class="nav-btn text-emerald-100 hover:bg-emerald-900 px-3.5 py-2 rounded-xl text-xs lg:text-sm font-bold transition-all flex items-center gap-1.5">
+                        <span>🔁</span> المراجعة اليومية
+                        <span id="navReviewBadge" class="bg-amber-500 text-emerald-950 text-[11px] font-black px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button onclick="switchTab('quarters')" data-tab="quarters" class="nav-btn text-emerald-100 hover:bg-emerald-900 px-3.5 py-2 rounded-xl text-xs lg:text-sm font-bold transition-all flex items-center gap-1.5">
+                        <span>📖</span> الأرباع (240)
+                    </button>
+                    <button onclick="switchTab('surahs')" data-tab="surahs" class="nav-btn text-emerald-100 hover:bg-emerald-900 px-3.5 py-2 rounded-xl text-xs lg:text-sm font-bold transition-all flex items-center gap-1.5">
+                        <span>🕌</span> السور (114)
+                    </button>
+                    <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn text-emerald-100 hover:bg-emerald-900 px-3.5 py-2 rounded-xl text-xs lg:text-sm font-bold transition-all flex items-center gap-1.5">
+                        <span>⚙️</span> الخطة والنسخ
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- شريط التنقل السفلي للموبايل -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-emerald-950 border-t border-amber-500/30 z-40 px-1.5 py-1.5 flex justify-around items-center shadow-2xl">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile flex-1 flex flex-col items-center py-1 rounded-xl text-amber-400 font-bold text-[11px]">
+            <span class="text-base">📊</span>
+            <span>الرئيسية</span>
+        </button>
+        <button onclick="switchTab('daily-review')" data-tab="daily-review" class="nav-btn-mobile relative flex-1 flex flex-col items-center py-1 rounded-xl text-emerald-200 font-semibold text-[11px]">
+            <span class="text-base">🔁</span>
+            <span>المراجعة</span>
+            <span id="mobileReviewBadge" class="absolute top-0.5 right-3 bg-amber-500 text-emerald-950 text-[9px] font-black px-1.5 rounded-full">0</span>
+        </button>
+        <button onclick="switchTab('quarters')" data-tab="quarters" class="nav-btn-mobile flex-1 flex flex-col items-center py-1 rounded-xl text-emerald-200 font-semibold text-[11px]">
+            <span class="text-base">📖</span>
+            <span>الأرباع</span>
+        </button>
+        <button onclick="switchTab('surahs')" data-tab="surahs" class="nav-btn-mobile flex-1 flex flex-col items-center py-1 rounded-xl text-emerald-200 font-semibold text-[11px]">
+            <span class="text-base">🕌</span>
+            <span>السور</span>
+        </button>
+        <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn-mobile flex-1 flex flex-col items-center py-1 rounded-xl text-emerald-200 font-semibold text-[11px]">
+            <span class="text-base">⚙️</span>
+            <span>الخطة</span>
+        </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- المحتوى الرئيسي                                                       -->
+    <!-- ===================================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- ================================================================= -->
+        <!-- التبويب 1: لوحة المتابعة الرئيسية (DASHBOARD)                      -->
+        <!-- ================================================================= -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+
+            <!-- شريط تقييم الالتزام الذكي -->
+            <div id="statusBanner" class="rounded-2xl p-4 sm:p-5 border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all bg-emerald-50 border-emerald-200 text-emerald-950">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div id="statusIcon" class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center text-2xl shrink-0 shadow">
+                        ✨
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="statusTitle" class="font-extrabold text-base sm:text-lg">أنت تسير بانتظام وفق خطتك</h2>
+                            <span id="statusPill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900">منتظم</span>
+                        </div>
+                        <p id="statusDesc" class="text-xs sm:text-sm opacity-90 mt-1">كل تعديل في الأرباع أو السور أو الصفحات يُحدّث جميع المؤشرات فوراً.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <button onclick="switchTab('daily-review')" class="flex-1 sm:flex-initial bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow transition text-center">
+                        🔁 ورد المراجعة اليومي
+                    </button>
+                    </div>
+            </div>
+
+            <div id="nextMemoBar" class="bg-white border border-emerald-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
+                <div class="min-w-0">
+                    <p class="text-[11px] font-bold text-slate-500">الحفظ التالي المقترح</p>
+                    <p id="nextMemoText" class="font-black text-emerald-950 text-sm truncate">—</p>
+                </div>
+                <button onclick="nextMemoDone()" class="shrink-0 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-xl transition">تم حفظه ✓</button>
+            </div>
+
+            <!-- بطاقات المؤشرات الرئيسية الستة (KPIs) -->
+            <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+                <!-- 1. نسبة الختمة الكلية -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm kpi-card relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-1.5 h-full bg-amber-500"></div>
+                    <p class="text-xs font-bold text-slate-500">نسبة الختمة الكلية</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span id="kpiPercent" class="text-2xl sm:text-3xl font-black text-emerald-900">0%</span>
+                        <span class="text-xl">🏆</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full mt-3 overflow-hidden">
+                        <div id="kpiPercentBar" class="bg-gradient-to-l from-amber-500 to-emerald-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- 2. الأرباع المحفوظة -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm kpi-card relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-1.5 h-full bg-emerald-600"></div>
+                    <p class="text-xs font-bold text-slate-500">الأرباع المحفوظة</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <div>
+                            <span id="kpiQuarters" class="text-2xl sm:text-3xl font-black text-emerald-800">0</span>
+                            <span class="text-xs font-bold text-slate-400">/ 240</span>
+                        </div>
+                        <span class="text-xl">📖</span>
+                    </div>
+                    <p id="kpiQuartersLeft" class="text-xs text-slate-500 mt-2 font-semibold">متبقي 240 ربع</p>
+                </div>
+
+                <!-- 3. الصفحات المحفوظة -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm kpi-card relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-1.5 h-full bg-teal-600"></div>
+                    <p class="text-xs font-bold text-slate-500">الصفحات المحفوظة</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <div>
+                            <span id="kpiPages" class="text-2xl sm:text-3xl font-black text-teal-800">0</span>
+                            <span class="text-xs font-bold text-slate-400">/ 604</span>
+                        </div>
+                        <span class="text-xl">📄</span>
+                    </div>
+                    <p id="kpiPagesLeft" class="text-xs text-slate-500 mt-2 font-semibold">متبقي 604 صفحة</p>
+                </div>
+
+                <!-- 4. السور المكتملة -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm kpi-card relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-1.5 h-full bg-indigo-600"></div>
+                    <p class="text-xs font-bold text-slate-500">السور المكتملة</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <div>
+                            <span id="kpiSurahs" class="text-2xl sm:text-3xl font-black text-indigo-900">0</span>
+                            <span class="text-xs font-bold text-slate-400">/ 114</span>
+                        </div>
+                        <span class="text-xl">🕌</span>
+                    </div>
+                    <p id="kpiSurahsInProgress" class="text-xs text-slate-500 mt-2 font-semibold">0 سورة قيد الحفظ</p>
+                </div>
+
+                <!-- 5. مؤشر الجدول (التقدم أو التأخير) -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm kpi-card relative overflow-hidden">
+                    <div id="kpiDiffStripe" class="absolute top-0 right-0 w-1.5 h-full bg-emerald-500"></div>
+                    <p class="text-xs font-bold text-slate-500">مؤشر الجدول</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span id="kpiDiffValue" class="text-lg sm:text-xl font-black text-emerald-700">0 (منتظم)</span>
+                        <span id="kpiDiffEmoji" class="text-xl">⚖️</span>
+                    </div>
+                    <p id="kpiDiffSub" class="text-xs text-slate-500 mt-2 font-semibold">مقارنة بالمستهدف اليوم</p>
+                </div>
+
+                <!-- 6. التاريخ المتوقع للختمة -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm kpi-card relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-1.5 h-full bg-amber-600"></div>
+                    <p class="text-xs font-bold text-slate-500">الختمة المتوقعة</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span id="kpiEstDate" class="text-base sm:text-lg font-black text-amber-800">--/--/----</span>
+                        <span class="text-xl">📅</span>
+                    </div>
+                    <p id="kpiDaysLeft" class="text-xs text-slate-500 mt-2 font-semibold">وفق الورد اليومي</p>
+                </div>
+            </div>
+
+            <!-- صف الوسط: ويدجت "فاضل قد إيه في السورة؟" + رسم SVG لتوزيع حالة الأرباع -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- ويدجت الاستعلام السريع: فاضل قد إيه في السورة؟ -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="bg-gradient-to-l from-emerald-950 to-emerald-800 px-5 py-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-base sm:text-lg flex items-center gap-2">
+                                <span>🔍</span> فاضل قد إيه في السورة؟
+                            </h3>
+                            <p class="text-xs text-emerald-200">اختر السورة لمعرفة المتبقي بالصفحات والآيات والأرباع والتحديث الفوري</p>
+                        </div>
+                        <select id="quickSurahSelect" onchange="renderQuickSurahWidget()" class="bg-emerald-900 border border-amber-400/60 text-white text-sm font-bold rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400 min-w-[185px]">
+                            <!-- يُملأ تلقائياً -->
+                        </select>
+                    </div>
+
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-5">
+                        <!-- اسم السورة ونسبتها -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                            <div>
+                                <span id="qsMeta" class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">الجزء 1 • صفحات 2 - 49</span>
+                                <h4 id="qsName" class="text-2xl sm:text-3xl font-quran font-bold text-emerald-950 mt-2">سورة البقرة</h4>
+                            </div>
+                            <div class="text-left">
+                                <span id="qsPercent" class="text-3xl font-black text-emerald-700">0%</span>
+                                <p class="text-xs text-slate-400 font-bold">نسبة إنجاز السورة</p>
+                            </div>
+                        </div>
+
+                        <!-- شريط التقدم -->
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1.5">
+                                <span id="qsSavedLabel" class="text-emerald-700">المحفوظ: 0 صفحة</span>
+                                <span id="qsRemLabel" class="text-amber-700">فاضل في السورة: 48 صفحة</span>
+                            </div>
+                            <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
+                                <div id="qsProgressBar" class="h-full rounded-full bg-gradient-to-l from-amber-500 via-emerald-500 to-emerald-700 transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- بطاقات الأرقام التفصيلية للسورة -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-center">
+                                <span class="block text-[11px] font-bold text-slate-500">إجمالي الصفحات</span>
+                                <span id="qsTotalPages" class="text-lg font-black text-slate-800 mt-0.5 block">48</span>
+                            </div>
+                            <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-200 text-center">
+                                <span class="block text-[11px] font-bold text-emerald-700">المحفوظ (صفحة)</span>
+                                <span id="qsSavedPages" class="text-lg font-black text-emerald-800 mt-0.5 block">0</span>
+                            </div>
+                            <div class="bg-amber-50 rounded-xl p-3 border border-amber-200 text-center">
+                                <span class="block text-[11px] font-bold text-amber-800">فاضل كام صفحة</span>
+                                <span id="qsLeftPages" class="text-lg font-black text-amber-700 mt-0.5 block">48</span>
+                            </div>
+                            <div class="bg-indigo-50 rounded-xl p-3 border border-indigo-200 text-center">
+                                <span class="block text-[11px] font-bold text-indigo-700">فاضل تقريباً (آية)</span>
+                                <span id="qsLeftAyahs" class="text-lg font-black text-indigo-900 mt-0.5 block">286</span>
+                            </div>
+                        </div>
+
+                        <!-- أزرار التحكم السريع للسورة -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                            <span class="text-xs text-slate-500 font-bold">تعديل سريع:</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="adjustQuickSurahPages(-1)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">-1 صفحة</button>
+                                <button onclick="adjustQuickSurahPages(1)" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-sm transition">+1 صفحة</button>
+                                <button id="qsCompleteBtn" onclick="toggleQuickSurahComplete()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition">إتمام السورة ✓</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الرسم البياني SVG لتوزيع حالة الأرباع -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg text-emerald-950">توزيع حالة الأرباع (240 ربع)</h3>
+                        <p class="text-xs text-slate-500">متابعة جودة الإتقان والمراجعة لجميع أرباع المصحف</p>
+                    </div>
+
+                    <div class="relative w-52 h-52 mx-auto my-3 flex items-center justify-center">
+                        <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                            <circle cx="60" cy="60" r="46" fill="none" stroke="#e2e8f0" stroke-width="14"></circle>
+                            <circle id="ringProgress" cx="60" cy="60" r="46" fill="none" stroke="#0ea5e9" stroke-width="14" stroke-dasharray="0 289.03" stroke-linecap="butt" class="transition-all duration-500"></circle>
+                            <circle id="ringReview" cx="60" cy="60" r="46" fill="none" stroke="#f59e0b" stroke-width="14" stroke-dasharray="0 289.03" stroke-linecap="butt" class="transition-all duration-500"></circle>
+                            <circle id="ringMastered" cx="60" cy="60" r="46" fill="none" stroke="#059669" stroke-width="14" stroke-dasharray="0 289.03" stroke-linecap="butt" class="transition-all duration-500"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span id="ringCenterCount" class="text-2xl font-black text-emerald-950">0</span>
+                            <span class="text-[11px] font-bold text-slate-400">من 240 ربع</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs font-bold pt-2 border-t border-slate-100">
+                        <div class="flex items-center justify-between bg-emerald-50 px-3 py-2 rounded-xl text-emerald-900 border border-emerald-100">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>مُتقن</span>
+                            <span id="legendMastered">0</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-amber-50 px-3 py-2 rounded-xl text-amber-900 border border-amber-100">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>يحتاج مراجعة</span>
+                            <span id="legendReview">0</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-sky-50 px-3 py-2 rounded-xl text-sky-900 border border-sky-100">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>قيد الحفظ</span>
+                            <span id="legendProgress">0</span>
+                        </div>
+                        <div class="flex items-center justify-between bg-slate-100 px-3 py-2 rounded-xl text-slate-700 border border-slate-200/60">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>لم يُحفظ</span>
+                            <span id="legendNone">240</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- خريطة إنجاز الأجزاء الثلاثين -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg text-emerald-950">خريطة إنجاز الأجزاء الثلاثين (الجزء 1 إلى 30)</h3>
+                        <p class="text-xs text-slate-500">اضغط على أي جزء لعرض أرباعه الثمانية أو تعليمها مباشرة</p>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs font-bold">
+                        <span class="flex items-center gap-1.5 text-emerald-800"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> محفوظ</span>
+                        <span class="flex items-center gap-1.5 text-amber-700"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> قيد الحفظ</span>
+                        <span class="bg-emerald-50 text-emerald-900 border border-emerald-200 px-2.5 py-1 rounded-full">8 أرباع / جزء</span>
+                    </div>
+                </div>
+
+                <div id="juzGridChart" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-[repeat(15,minmax(0,1fr))] gap-2.5 pt-2">
+                    <!-- يُبنى ديناميكياً -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- التبويب الجديد: صفحة المراجعة اليومية (DAILY REVIEW)               -->
+        <!-- ================================================================= -->
+        <section id="tab-daily-review" class="tab-content hidden space-y-6">
+
+            <!-- رأس الصفحة وبطاقات ملخص المراجعة اليومية -->
+            <div class="bg-gradient-to-l from-emerald-950 via-emerald-900 to-emerald-800 rounded-2xl p-5 sm:p-6 text-white shadow-md border border-amber-500/30">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="bg-amber-500 text-emerald-950 text-xs font-black px-3 py-1 rounded-full">ورد المراجعة اليومي</span>
+                            <span id="drTodayDateLabel" class="text-xs text-emerald-200 font-bold"></span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-black mt-2">جدول المراجعة اليومية الذكي</h2>
+                        <p class="text-xs sm:text-sm text-emerald-100/90 mt-1">يرتب لك محفوظك تلقائياً: يبدأ بالأرباع التي تحتاج تثبيت، ثم المراجعة القريبة (الربط)، ثم الأقدم مراجعة.</p>
+                    </div>
+
+                    <!-- التحكم السريع في مقدار ورد المراجعة اليومي -->
+                    <div class="bg-emerald-950/80 border border-emerald-700 rounded-2xl p-3.5 flex items-center gap-3 shrink-0">
+                        <div>
+                            <span class="block text-[11px] font-bold text-amber-300">ورد المراجعة المستهدف</span>
+                            <span class="text-xs text-emerald-200">ربع حزب يومياً</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="changeDailyReviewTarget(-1)" class="w-8 h-8 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-black text-base flex items-center justify-center transition">-</button>
+                            <span id="drTargetDisplay" class="w-10 text-center text-lg font-black text-amber-400">4</span>
+                            <button onclick="changeDailyReviewTarget(1)" class="w-8 h-8 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-black text-base flex items-center justify-center transition">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 بطاقات إحصائية للمراجعة اليومية -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <!-- 1. إنجاز مراجعة اليوم -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-1.5 h-full bg-emerald-600"></div>
+                    <p class="text-xs font-bold text-slate-500">منجز مراجعة اليوم</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <div>
+                            <span id="drDoneToday" class="text-2xl sm:text-3xl font-black text-emerald-800">0</span>
+                            <span id="drTargetSub" class="text-xs font-bold text-slate-400">/ 4 أرباع</span>
+                        </div>
+                        <span class="text-xl">✅</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
+                        <div id="drProgressBar" class="bg-emerald-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- 2. المتبقي من ورد اليوم -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-1.5 h-full bg-amber-500"></div>
+                    <p class="text-xs font-bold text-slate-500">المتبقي في ورد اليوم</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span id="drRemainingToday" class="text-2xl sm:text-3xl font-black text-amber-700">4</span>
+                        <span class="text-xl">⏳</span>
+                    </div>
+                    <p id="drRemainingNote" class="text-xs text-slate-500 mt-2 font-semibold">أرباع متبقية لإتمام وردك</p>
+                </div>
+
+                <!-- 3. أرباع تحتاج تثبيت عاجل -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-1.5 h-full bg-rose-500"></div>
+                    <p class="text-xs font-bold text-slate-500">تحتاج تثبيت عاجل</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span id="drNeedsReviewCount" class="text-2xl sm:text-3xl font-black text-rose-700">0</span>
+                        <span class="text-xl">🔁</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2 font-semibold">أرباع معلّمة بـ "يحتاج مراجعة"</p>
+                </div>
+
+                <!-- 4. سلسلة الالتزام بالمراجعة -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-1.5 h-full bg-indigo-600"></div>
+                    <p class="text-xs font-bold text-slate-500">أيام الالتزام المتتالية</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <div>
+                            <span id="drStreakCount" class="text-2xl sm:text-3xl font-black text-indigo-900">0</span>
+                            <span class="text-xs font-bold text-slate-400">يوم</span>
+                        </div>
+                        <span class="text-xl">🔥</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2 font-semibold">حافظ على وردك يومياً</p>
+                </div>
+            </div>
+
+            <!-- شريط الفلترة والتحكم في جدول مراجعة اليوم -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-emerald-950">الأرباع المقترحة لمراجعتك اليوم</h3>
+                        <p class="text-xs text-slate-500">اضغط على "تمّت المراجعة (مُتقن)" لتثبيت الربع، أو "يحتاج تكرار" لبقائه في أولوية المراجعة</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="loadMoreDailyReviewQuarters()" class="text-emerald-800 hover:underline text-xs font-extrabold px-2 py-2">
+                            + إضافة أرباع أخرى لمراجعة اليوم
+                        </button>
+                    </div>
+                </div>
+
+                <!-- أزرار تصفية فئات المراجعة -->
+                <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-0.5 text-xs font-bold">
+                    <button onclick="setDailyReviewFilter('all')" data-dr-filter="all" class="dr-filter-btn seg seg-on">الكل</button>
+                    <button onclick="setDailyReviewFilter('urgent')" data-dr-filter="urgent" class="dr-filter-btn seg">عاجل 🔁</button>
+                    <button onclick="setDailyReviewFilter('recent')" data-dr-filter="recent" class="dr-filter-btn seg">قريبة 🔗</button>
+                    <button onclick="setDailyReviewFilter('distant')" data-dr-filter="distant" class="dr-filter-btn seg">بعيدة 📜</button>
+                </div>
+            </div>
+
+            <!-- قائمة بطاقات المراجعة اليومية -->
+            <div id="dailyReviewQueueGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- تُبنى ديناميكياً -->
+            </div>
+
+            <!-- القسم السفلي: ما تم إنجازه اليوم + سجل الأيام السابقة -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- ما تمّت مراجعته اليوم -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <h3 class="font-black text-base text-emerald-950 flex items-center gap-2">
+                                <span>📋</span> ما تمّت مراجعته اليوم
+                            </h3>
+                            <p class="text-xs text-slate-500">الأرباع التي راجعتها اليوم مع إمكانية التراجع إن أخطأت</p>
+                        </div>
+                        <span id="drCompletedTodayBadge" class="bg-emerald-100 text-emerald-900 text-xs font-black px-3 py-1 rounded-full">0 أرباع</span>
+                    </div>
+
+                    <div id="drCompletedTodayList" class="space-y-2.5">
+                        <!-- يُبنى ديناميكياً -->
+                    </div>
+                </div>
+
+                <!-- سجل المراجعة للأيام الأخيرة -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="font-black text-base text-emerald-950 flex items-center gap-2">
+                            <span>🗓️</span> سجل التزامك آخر 7 أيام
+                        </h3>
+                        <p class="text-xs text-slate-500">عدد الأرباع التي تمت مراجعتها في كل يوم</p>
+                    </div>
+
+                    <div id="drHistoryList" class="space-y-2.5">
+                        <!-- يُبنى ديناميكياً -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- التبويب 3: متابعة الأرباع (240 ربع حزب)                           -->
+        <!-- ================================================================= -->
+        <section id="tab-quarters" class="tab-content hidden space-y-5">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-black text-emerald-950">متابعة أرباع القرآن الكريم (240 ربع حزب)</h2>
+                        <p class="text-xs text-slate-500">عند اختيار (مُتقن 🌟) أو (مراجعة 🔁) لأي ربع، يُحدّث تلقائياً رصيد الصفحات والسور ونسبة الختمة</p>
+                    </div>
+                    <span id="quartersFilteredCount" class="text-xs font-bold bg-amber-100 text-amber-900 px-3 py-1.5 rounded-xl self-start">عرض 240 ربع</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input type="text" id="quarterSearchInput" oninput="renderQuartersList()" placeholder="ابحث باسم السورة، رقم الربع، أو رقم الصفحة..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+
+                    <select id="quarterJuzFilter" onchange="renderQuartersList()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        <option value="all">كل الأجزاء (1 - 30)</option>
+                    </select>
+
+                    <select id="quarterStatusFilter" onchange="renderQuartersList()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        <option value="all">جميع الحالات</option>
+                        <option value="mastered">محفوظ ومُتقن 🌟</option>
+                        <option value="review">محفوظ ويحتاج مراجعة 🔁</option>
+                        <option value="in_progress">قيد الحفظ ⏳</option>
+                        <option value="not_started">لم يُحفظ بعد ⬜</option>
+                    </select>
+                </div>
+
+                <!-- شريط الإجراءات الجماعية للجزء -->
+                <div id="bulkJuzBar" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-emerald-950" id="bulkJuzLabel">إجراءات سريعة للجزء المحدد:</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="bulkUpdateJuz('mastered')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">الجزء كله مُتقن 🌟</button>
+                        <button onclick="bulkUpdateJuz('review')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">الجزء كله مراجعة 🔁</button>
+                        <button onclick="bulkUpdateJuz('not_started')" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-1.5 rounded-lg transition">إلغاء حفظ الجزء</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="quartersGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <!-- تُبنى ديناميكياً -->
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- التبويب 4: متابعة السور (114 سورة كاملة)                          -->
+        <!-- ================================================================= -->
+        <section id="tab-surahs" class="tab-content hidden space-y-5">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-black text-emerald-950">متابعة سور القرآن الكريم (114 سورة)</h2>
+                        <p class="text-xs text-slate-500">تعديل الصفحات أو إتمام السورة هنا ينعكس تلقائياً على الأرباع ونسبة الختمة الكلية</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <input type="text" id="surahSearchInput" oninput="renderSurahsTable()" placeholder="ابحث باسم السورة..." class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        <select id="surahStatusFilter" onchange="renderSurahsTable()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            <option value="all">كل السور (114)</option>
+                            <option value="completed">السور المكتملة ✅</option>
+                            <option value="in_progress">قيد الحفظ ⏳</option>
+                            <option value="not_started">لم تبدأ بعد</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-emerald-950 text-white text-xs sm:text-sm">
+                                <th class="py-3.5 px-4 font-bold">#</th>
+                                <th class="py-3.5 px-4 font-bold">اسم السورة</th>
+                                <th class="py-3.5 px-3 font-bold text-center">الجزء</th>
+                                <th class="py-3.5 px-3 font-bold text-center">الصفحات</th>
+                                <th class="py-3.5 px-3 font-bold text-center">المحفوظ (صفحة)</th>
+                                <th class="py-3.5 px-3 font-bold text-center">فاضل في السورة</th>
+                                <th class="py-3.5 px-4 font-bold w-44">نسبة الإنجاز</th>
+                                <th class="py-3.5 px-3 font-bold text-center">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="surahsTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- تُبنى ديناميكياً -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- التبويب 5: إعدادات الخطة والإعداد السريع والنسخ الاحتياطي         -->
+        <!-- ================================================================= -->
+        <section id="tab-settings" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- إعدادات خطة الختمة -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-lg font-black text-emerald-950 flex items-center gap-2">
+                            <span>🗓️</span> إعدادات خطة الختمة والمراجعة
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">تُستخدم لحساب موقفك من الجدول وتحديد مقدار وردك اليومي في الحفظ والمراجعة</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">تاريخ بداية الخطة</label>
+                            <input type="date" id="planStartDate" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">الورد اليومي المستهدف للحفظ الجديد (بالأرباع)</label>
+                            <div class="grid grid-cols-4 gap-2 mb-2">
+                                <button type="button" onclick="setDailyTargetPreset(0.5)" class="py-2 rounded-xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50 text-xs font-bold transition">نصف ربع</button>
+                                <button type="button" onclick="setDailyTargetPreset(1)" class="py-2 rounded-xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50 text-xs font-bold transition">1 ربع يومياً</button>
+                                <button type="button" onclick="setDailyTargetPreset(2)" class="py-2 rounded-xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50 text-xs font-bold transition">2 ربع (نصف حزب)</button>
+                                <button type="button" onclick="setDailyTargetPreset(4)" class="py-2 rounded-xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50 text-xs font-bold transition">4 أرباع (حزب)</button>
+                            </div>
+                            <input type="number" step="0.25" min="0.25" max="20" id="planDailyQuarters" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            <p class="text-xs text-slate-400 mt-1">الربع الواحد يعادل تقريباً 2.5 صفحة من مصحف المدينة.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">ورد المراجعة اليومي المستهدف (بالأرباع)</label>
+                            <input type="number" step="1" min="1" max="40" id="planReviewQuarters" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+
+                        <button onclick="savePlanSettings()" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-3 rounded-xl shadow transition">
+                            حفظ إعدادات الخطة وتحديث المؤشرات ✓
+                        </button>
+                    </div>
+                </div>
+
+                <!-- الإعداد السريع لما حفظته سابقاً + النسخ الاحتياطي -->
+                <div class="space-y-6">
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-amber-200 shadow-sm space-y-4">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h2 class="text-lg font-black text-emerald-950 flex items-center gap-2">
+                                <span>⚡</span> إعداد سريع لما حفظته سابقاً
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-1">إذا كنت تحفظ أجزاء سابقة بالفعل، اختر النطاق لتحديد أرباعها وصفحاتها دفعة واحدة</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">من الجزء</label>
+                                <select id="quickRangeFrom" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">إلى الجزء</label>
+                                <select id="quickRangeTo" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold"></select>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="applyQuickJuzRange('mastered')" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition">
+                                تحديد النطاق كـ (مُتقن 🌟)
+                            </button>
+                            <button onclick="applyQuickJuzRange('review')" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition">
+                                تحديد النطاق كـ (مراجعة 🔁)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h2 class="text-lg font-black text-emerald-950 flex items-center gap-2">
+                                <span>💾</span> النسخ الاحتياطي والتصدير
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-1">بياناتك محفوظة تلقائياً في متصفحك، ويمكنك تصديرها كملف Excel أو JSON</p>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="file" id="importJsonFile" accept=".json" onchange="importJSON(event)" class="hidden">
+                            <button onclick="exportCSV()" class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold py-2.5 rounded-xl text-xs transition">📊 Excel</button>
+                            <button onclick="exportJSON()" class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold py-2.5 rounded-xl text-xs transition">📥 نسخة JSON</button>
+                            <button onclick="document.getElementById('importJsonFile').click()" class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold py-2.5 rounded-xl text-xs transition">📤 استعادة</button>
+                        </div>
+
+                        <div class="pt-2">
+                            <div id="resetConfirmBox" class="hidden bg-red-50 border border-red-200 rounded-xl p-3.5 mb-2 space-y-2">
+                                <p class="text-xs font-bold text-red-800">هل أنت متأكد من تصفير جميع السجلات والبدء من الصفر؟</p>
+                                <div class="flex gap-2">
+                                    <button onclick="confirmResetAll()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">نعم، صفّر البيانات</button>
+                                    <button onclick="toggleResetConfirm(false)" class="bg-white text-slate-700 border border-slate-300 text-xs font-bold px-3.5 py-1.5 rounded-lg">إلغاء</button>
+                                </div>
+                            </div>
+                            <button onclick="toggleResetConfirm(true)" class="text-xs font-bold text-red-600 hover:text-red-800 underline">
+                                إعادة ضبط وتصفير جميع البيانات
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- إشعار عائم (Toast) -->
+    <div id="toastNotification" class="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-emerald-950 text-white border border-amber-400/60 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 max-w-md mx-auto md:mx-0">
+            <span id="toastIcon" class="text-xl">✅</span>
+            <p id="toastMessage" class="text-xs sm:text-sm font-bold">تم تحديث البيانات بنجاح</p>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. قاعدة بيانات سور القرآن الكريم الـ 114 (مصحف المدينة - 604 صفحات)
+        // =========================================================================
+        const SURAHS_DATA = [
+            { id: 1, name: "الفاتحة", ayahs: 7, startPage: 1, endPage: 1, juz: 1 },
+            { id: 2, name: "البقرة", ayahs: 286, startPage: 2, endPage: 49, juz: 1 },
+            { id: 3, name: "آل عمران", ayahs: 200, startPage: 50, endPage: 76, juz: 3 },
+            { id: 4, name: "النساء", ayahs: 176, startPage: 77, endPage: 106, juz: 4 },
+            { id: 5, name: "المائدة", ayahs: 120, startPage: 106, endPage: 127, juz: 6 },
+            { id: 6, name: "الأنعام", ayahs: 165, startPage: 128, endPage: 150, juz: 7 },
+            { id: 7, name: "الأعراف", ayahs: 206, startPage: 151, endPage: 176, juz: 8 },
+            { id: 8, name: "الأنفال", ayahs: 75, startPage: 177, endPage: 186, juz: 9 },
+            { id: 9, name: "التوبة", ayahs: 129, startPage: 187, endPage: 207, juz: 10 },
+            { id: 10, name: "يونس", ayahs: 109, startPage: 208, endPage: 221, juz: 11 },
+            { id: 11, name: "هود", ayahs: 123, startPage: 221, endPage: 235, juz: 11 },
+            { id: 12, name: "يوسف", ayahs: 111, startPage: 235, endPage: 248, juz: 12 },
+            { id: 13, name: "الرعد", ayahs: 43, startPage: 249, endPage: 255, juz: 13 },
+            { id: 14, name: "إبراهيم", ayahs: 52, startPage: 255, endPage: 261, juz: 13 },
+            { id: 15, name: "الحجر", ayahs: 99, startPage: 262, endPage: 267, juz: 14 },
+            { id: 16, name: "النحل", ayahs: 128, startPage: 267, endPage: 281, juz: 14 },
+            { id: 17, name: "الإسراء", ayahs: 111, startPage: 282, endPage: 293, juz: 15 },
+            { id: 18, name: "الكهف", ayahs: 110, startPage: 293, endPage: 304, juz: 15 },
+            { id: 19, name: "مريم", ayahs: 98, startPage: 305, endPage: 312, juz: 16 },
+            { id: 20, name: "طه", ayahs: 135, startPage: 312, endPage: 321, juz: 16 },
+            { id: 21, name: "الأنبياء", ayahs: 112, startPage: 322, endPage: 331, juz: 17 },
+            { id: 22, name: "الحج", ayahs: 78, startPage: 332, endPage: 341, juz: 17 },
+            { id: 23, name: "المؤمنون", ayahs: 118, startPage: 342, endPage: 349, juz: 18 },
+            { id: 24, name: "النور", ayahs: 64, startPage: 350, endPage: 359, juz: 18 },
+            { id: 25, name: "الفرقان", ayahs: 77, startPage: 359, endPage: 366, juz: 18 },
+            { id: 26, name: "الشعراء", ayahs: 227, startPage: 367, endPage: 376, juz: 19 },
+            { id: 27, name: "النمل", ayahs: 93, startPage: 377, endPage: 385, juz: 19 },
+            { id: 28, name: "القصص", ayahs: 88, startPage: 385, endPage: 396, juz: 20 },
+            { id: 29, name: "العنكبوت", ayahs: 69, startPage: 396, endPage: 404, juz: 20 },
+            { id: 30, name: "الروم", ayahs: 60, startPage: 404, endPage: 410, juz: 21 },
+            { id: 31, name: "لقمان", ayahs: 34, startPage: 411, endPage: 414, juz: 21 },
+            { id: 32, name: "السجدة", ayahs: 30, startPage: 415, endPage: 417, juz: 21 },
+            { id: 33, name: "الأحزاب", ayahs: 73, startPage: 418, endPage: 427, juz: 21 },
+            { id: 34, name: "سبأ", ayahs: 54, startPage: 428, endPage: 434, juz: 22 },
+            { id: 35, name: "فاطر", ayahs: 45, startPage: 434, endPage: 440, juz: 22 },
+            { id: 36, name: "يس", ayahs: 83, startPage: 440, endPage: 445, juz: 22 },
+            { id: 37, name: "الصافات", ayahs: 182, startPage: 446, endPage: 452, juz: 23 },
+            { id: 38, name: "ص", ayahs: 88, startPage: 453, endPage: 458, juz: 23 },
+            { id: 39, name: "الزمر", ayahs: 75, startPage: 458, endPage: 467, juz: 23 },
+            { id: 40, name: "غافر", ayahs: 85, startPage: 467, endPage: 476, juz: 24 },
+            { id: 41, name: "فصلت", ayahs: 54, startPage: 477, endPage: 482, juz: 24 },
+            { id: 42, name: "الشورى", ayahs: 53, startPage: 483, endPage: 489, juz: 25 },
+            { id: 43, name: "الزخرف", ayahs: 89, startPage: 489, endPage: 495, juz: 25 },
+            { id: 44, name: "الدخان", ayahs: 59, startPage: 496, endPage: 498, juz: 25 },
+            { id: 45, name: "الجاثية", ayahs: 37, startPage: 499, endPage: 502, juz: 25 },
+            { id: 46, name: "الأحقاف", ayahs: 35, startPage: 502, endPage: 506, juz: 26 },
+            { id: 47, name: "محمد", ayahs: 38, startPage: 507, endPage: 510, juz: 26 },
+            { id: 48, name: "الفتح", ayahs: 29, startPage: 511, endPage: 515, juz: 26 },
+            { id: 49, name: "الحجرات", ayahs: 18, startPage: 515, endPage: 517, juz: 26 },
+            { id: 50, name: "ق", ayahs: 45, startPage: 518, endPage: 520, juz: 26 },
+            { id: 51, name: "الذاريات", ayahs: 60, startPage: 520, endPage: 523, juz: 26 },
+            { id: 52, name: "الطور", ayahs: 49, startPage: 523, endPage: 525, juz: 27 },
+            { id: 53, name: "النجم", ayahs: 62, startPage: 526, endPage: 528, juz: 27 },
+            { id: 54, name: "القمر", ayahs: 55, startPage: 528, endPage: 531, juz: 27 },
+            { id: 55, name: "الرحمن", ayahs: 78, startPage: 531, endPage: 534, juz: 27 },
+            { id: 56, name: "الواقعة", ayahs: 96, startPage: 534, endPage: 537, juz: 27 },
+            { id: 57, name: "الحديد", ayahs: 29, startPage: 537, endPage: 541, juz: 27 },
+            { id: 58, name: "المجادلة", ayahs: 22, startPage: 542, endPage: 545, juz: 28 },
+            { id: 59, name: "الحشر", ayahs: 24, startPage: 545, endPage: 548, juz: 28 },
+            { id: 60, name: "الممتحنة", ayahs: 13, startPage: 549, endPage: 551, juz: 28 },
+            { id: 61, name: "الصف", ayahs: 14, startPage: 551, endPage: 552, juz: 28 },
+            { id: 62, name: "الجمعة", ayahs: 11, startPage: 553, endPage: 554, juz: 28 },
+            { id: 63, name: "المنافقون", ayahs: 11, startPage: 554, endPage: 555, juz: 28 },
+            { id: 64, name: "التغابن", ayahs: 18, startPage: 556, endPage: 557, juz: 28 },
+            { id: 65, name: "الطلاق", ayahs: 12, startPage: 558, endPage: 559, juz: 28 },
+            { id: 66, name: "التحريم", ayahs: 12, startPage: 560, endPage: 561, juz: 28 },
+            { id: 67, name: "الملك", ayahs: 30, startPage: 562, endPage: 564, juz: 29 },
+            { id: 68, name: "القلم", ayahs: 52, startPage: 564, endPage: 566, juz: 29 },
+            { id: 69, name: "الحاقة", ayahs: 52, startPage: 566, endPage: 568, juz: 29 },
+            { id: 70, name: "المعارج", ayahs: 44, startPage: 568, endPage: 570, juz: 29 },
+            { id: 71, name: "نوح", ayahs: 28, startPage: 570, endPage: 571, juz: 29 },
+            { id: 72, name: "الجن", ayahs: 28, startPage: 572, endPage: 573, juz: 29 },
+            { id: 73, name: "المزمل", ayahs: 20, startPage: 574, endPage: 575, juz: 29 },
+            { id: 74, name: "المدثر", ayahs: 56, startPage: 575, endPage: 577, juz: 29 },
+            { id: 75, name: "القيامة", ayahs: 40, startPage: 577, endPage: 578, juz: 29 },
+            { id: 76, name: "الإنسان", ayahs: 31, startPage: 578, endPage: 580, juz: 29 },
+            { id: 77, name: "المرسلات", ayahs: 50, startPage: 580, endPage: 581, juz: 29 },
+            { id: 78, name: "النبأ", ayahs: 40, startPage: 582, endPage: 583, juz: 30 },
+            { id: 79, name: "النازعات", ayahs: 46, startPage: 583, endPage: 584, juz: 30 },
+            { id: 80, name: "عبس", ayahs: 42, startPage: 585, endPage: 585, juz: 30 },
+            { id: 81, name: "التكوير", ayahs: 29, startPage: 586, endPage: 586, juz: 30 },
+            { id: 82, name: "الانفطار", ayahs: 19, startPage: 587, endPage: 587, juz: 30 },
+            { id: 83, name: "المطففين", ayahs: 36, startPage: 587, endPage: 589, juz: 30 },
+            { id: 84, name: "الانشقاق", ayahs: 25, startPage: 589, endPage: 589, juz: 30 },
+            { id: 85, name: "البروج", ayahs: 22, startPage: 590, endPage: 590, juz: 30 },
+            { id: 86, name: "الطارق", ayahs: 17, startPage: 591, endPage: 591, juz: 30 },
+            { id: 87, name: "الأعلى", ayahs: 19, startPage: 591, endPage: 592, juz: 30 },
+            { id: 88, name: "الغاشية", ayahs: 26, startPage: 592, endPage: 592, juz: 30 },
+            { id: 89, name: "الفجر", ayahs: 30, startPage: 593, endPage: 594, juz: 30 },
+            { id: 90, name: "البلد", ayahs: 20, startPage: 594, endPage: 594, juz: 30 },
+            { id: 91, name: "الشمس", ayahs: 15, startPage: 595, endPage: 595, juz: 30 },
+            { id: 92, name: "الليل", ayahs: 21, startPage: 595, endPage: 596, juz: 30 },
+            { id: 93, name: "الضحى", ayahs: 11, startPage: 596, endPage: 596, juz: 30 },
+            { id: 94, name: "الشرح", ayahs: 8, startPage: 596, endPage: 596, juz: 30 },
+            { id: 95, name: "التين", ayahs: 8, startPage: 597, endPage: 597, juz: 30 },
+            { id: 96, name: "العلق", ayahs: 19, startPage: 597, endPage: 597, juz: 30 },
+            { id: 97, name: "القدر", ayahs: 5, startPage: 598, endPage: 598, juz: 30 },
+            { id: 98, name: "البينة", ayahs: 8, startPage: 598, endPage: 599, juz: 30 },
+            { id: 99, name: "الزلزلة", ayahs: 8, startPage: 599, endPage: 599, juz: 30 },
+            { id: 100, name: "العاديات", ayahs: 11, startPage: 599, endPage: 600, juz: 30 },
+            { id: 101, name: "القارعة", ayahs: 11, startPage: 600, endPage: 600, juz: 30 },
+            { id: 102, name: "التكاثر", ayahs: 8, startPage: 600, endPage: 600, juz: 30 },
+            { id: 103, name: "العصر", ayahs: 3, startPage: 601, endPage: 601, juz: 30 },
+            { id: 104, name: "الهمزة", ayahs: 9, startPage: 601, endPage: 601, juz: 30 },
+            { id: 105, name: "الفيل", ayahs: 5, startPage: 601, endPage: 601, juz: 30 },
+            { id: 106, name: "قريش", ayahs: 4, startPage: 602, endPage: 602, juz: 30 },
+            { id: 107, name: "الماعون", ayahs: 7, startPage: 602, endPage: 602, juz: 30 },
+            { id: 108, name: "الكوثر", ayahs: 3, startPage: 602, endPage: 602, juz: 30 },
+            { id: 109, name: "الكافرون", ayahs: 6, startPage: 603, endPage: 603, juz: 30 },
+            { id: 110, name: "النصر", ayahs: 3, startPage: 603, endPage: 603, juz: 30 },
+            { id: 111, name: "المسد", ayahs: 5, startPage: 603, endPage: 603, juz: 30 },
+            { id: 112, name: "الإخلاص", ayahs: 4, startPage: 604, endPage: 604, juz: 30 },
+            { id: 113, name: "الفلق", ayahs: 5, startPage: 604, endPage: 604, juz: 30 },
+            { id: 114, name: "الناس", ayahs: 6, startPage: 604, endPage: 604, juz: 30 }
+        ].map(s => ({
+            ...s,
+            totalPages: Math.max(1, s.endPage - s.startPage + 1)
+        }));
+
+        // خريطة الأرباع الـ 240 (مربوطة بدقة بصفحات المصحف من 1 إلى 604)
+        const QUARTER_LABELS = ["بداية الحزب", "ربع الحزب", "نصف الحزب", "ثلاثة أرباع الحزب"];
+        const QUARTERS_META = Array.from({ length: 240 }, (_, idx) => {
+            const qNum = idx + 1;
+            const juz = Math.ceil(qNum / 8);
+            const hizb = Math.ceil(qNum / 4);
+            const label = QUARTER_LABELS[idx % 4];
+            // كل جزء = 20 صفحة (ج1: 1-21، ج30: 582-604) موزعة على 8 أرباع
+            const jS = juz === 1 ? 1 : 20 * (juz - 1) + 2, jE = juz === 30 ? 604 : 20 * juz + 1, jn = jE - jS + 1, k = idx % 8;
+            const startPage = jS + Math.floor(k * jn / 8);
+            const endPage = k === 7 ? jE : jS + Math.floor((k + 1) * jn / 8) - 1;
+            const surahsInRange = SURAHS_DATA.filter(s => s.endPage >= startPage && s.startPage <= endPage);
+            const surahNames = surahsInRange.length > 0
+                ? (surahsInRange.length > 2
+                    ? `${surahsInRange[0].name} - ${surahsInRange[surahsInRange.length - 1].name}`
+                    : surahsInRange.map(s => s.name).join(' / '))
+                : "الفاتحة";
+
+            const pages = [];
+            for (let p = startPage; p <= endPage; p++) pages.push(p);
+
+            return {
+                id: qNum,
+                juz,
+                hizb,
+                label,
+                startPage,
+                endPage,
+                pages,
+                surahNames,
+                surahIds: surahsInRange.map(s => s.id)
+            };
+        });
+
+        // =========================================================================
+        // 2. إدارة الحالة الموحدة وسجل المراجعة اليومية
+        // =========================================================================
+        const STORAGE_KEY = 'rafiq_alkhatmah_v2';
+
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+        }
+
+        function getDateOffsetISO(daysOffset) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysOffset);
+            const offset = d.getTimezoneOffset() * 60000;
+            return new Date(d.getTime() - offset).toISOString().slice(0, 10);
+        }
+
+        const defaultState = {
+            plan: {
+                startDate: getTodayISO(),
+                dailyQuarters: 1,
+                reviewQuarters: 4
+            },
+            memorizedPages: [],
+            // تفاصيل الأرباع (1..240): { status, reviews, lastReview, lastReviewISO, memorizedOrder, note }
+            quarters: {},
+            // سجل المراجعة اليومية: { "YYYY-MM-DD": [1, 2, 5] }
+            dailyReviewLog: {}
+        };
+
+        let appState = loadState();
+        let extraReviewSlots = 0;
+        const undoStash = {};
+        let currentDailyReviewFilter = 'all';
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(defaultState));
+                const parsed = JSON.parse(raw);
+                return {
+                    plan: { ...defaultState.plan, ...(parsed.plan || {}) },
+                    memorizedPages: Array.isArray(parsed.memorizedPages) ? parsed.memorizedPages : [],
+                    quarters: parsed.quarters || {},
+                    dailyReviewLog: parsed.dailyReviewLog || {}
+                };
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function getQuarterData(qId) {
+            return appState.quarters[qId] || {
+                status: 'not_started',
+                reviews: 0,
+                lastReview: '',
+                lastReviewISO: '',
+                memorizedOrder: 0,
+                note: ''
+            };
+        }
+
+        function getNextMemorizedOrder() {
+            let maxOrder = 0;
+            Object.values(appState.quarters).forEach(q => {
+                if (q && q.memorizedOrder > maxOrder) maxOrder = q.memorizedOrder;
+            });
+            return maxOrder + 1;
+        }
+
+        // =========================================================================
+        // 3. دوال المزامنة ثنائية الاتجاه (Two-Way Sync Helpers)
+        // =========================================================================
+        function syncPagesFromQuarterChange(qId, newStatus) {
+            const meta = QUARTERS_META[qId - 1];
+            if (!meta) return;
+            const pageSet = new Set(appState.memorizedPages);
+
+            if (newStatus === 'mastered' || newStatus === 'review') {
+                meta.pages.forEach(p => pageSet.add(p));
+            } else {
+                meta.pages.forEach(p => {
+                    const coveredByOtherSavedQuarter = QUARTERS_META.some(otherQ => {
+                        if (otherQ.id === qId) return false;
+                        const st = getQuarterData(otherQ.id).status;
+                        return (st === 'mastered' || st === 'review') && otherQ.pages.includes(p);
+                    });
+                    if (!coveredByOtherSavedQuarter) {
+                        pageSet.delete(p);
+                    }
+                });
+            }
+            appState.memorizedPages = Array.from(pageSet).sort((a, b) => a - b);
+        }
+
+        function syncQuartersFromPagesChange() {
+            const pageSet = new Set(appState.memorizedPages);
+            const todayStr = new Date().toLocaleDateString('ar-EG', { month: 'numeric', day: 'numeric' });
+            const todayISO = getTodayISO();
+
+            QUARTERS_META.forEach(q => {
+                const current = getQuarterData(q.id);
+                const totalQPages = q.pages.length;
+                const savedQPages = q.pages.filter(p => pageSet.has(p)).length;
+
+                if (savedQPages === totalQPages && totalQPages > 0) {
+                    if (current.status !== 'mastered' && current.status !== 'review') {
+                        appState.quarters[q.id] = {
+                            ...current,
+                            status: 'mastered',
+                            lastReview: current.lastReview || todayStr,
+                            lastReviewISO: current.lastReviewISO || todayISO,
+                            memorizedOrder: current.memorizedOrder || getNextMemorizedOrder()
+                        };
+                    }
+                } else if (savedQPages > 0 && savedQPages < totalQPages) {
+                    if (current.status === 'mastered' || current.status === 'review' || current.status === 'not_started') {
+                        appState.quarters[q.id] = {
+                            ...current,
+                            status: 'in_progress'
+                        };
+                    }
+                } else {
+                    if (current.status === 'mastered' || current.status === 'review') {
+                        appState.quarters[q.id] = {
+                            ...current,
+                            status: 'not_started'
+                        };
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // 4. المحرك الحسابي الموحد (computeAnalytics)
+        // =========================================================================
+        function computeAnalytics() {
+            const pageSet = new Set(appState.memorizedPages);
+            let masteredCount = 0;
+            let reviewCount = 0;
+            let inProgressCount = 0;
+            let notStartedCount = 0;
+
+            const juzStats = Array.from({ length: 30 }, () => ({ saved: 0, inProgress: 0 }));
+
+            QUARTERS_META.forEach(q => {
+                const d = getQuarterData(q.id);
+                if (d.status === 'mastered') {
+                    masteredCount++;
+                    juzStats[q.juz - 1].saved++;
+                } else if (d.status === 'review') {
+                    reviewCount++;
+                    juzStats[q.juz - 1].saved++;
+                } else if (d.status === 'in_progress') {
+                    inProgressCount++;
+                    juzStats[q.juz - 1].inProgress++;
+                } else {
+                    notStartedCount++;
+                }
+            });
+
+            const totalSavedQuarters = masteredCount + reviewCount;
+            const remainingQuarters = Math.max(0, 240 - totalSavedQuarters);
+
+            const totalSavedPages = pageSet.size;
+            const remainingPages = Math.max(0, 604 - totalSavedPages);
+
+            let completedSurahsCount = 0;
+            let inProgressSurahsCount = 0;
+
+            const surahComputed = SURAHS_DATA.map(surah => {
+                let savedPages = 0;
+                for (let p = surah.startPage; p <= surah.endPage; p++) {
+                    if (pageSet.has(p)) savedPages++;
+                }
+                const leftPages = Math.max(0, surah.totalPages - savedPages);
+                const percent = Math.min(100, Math.round((savedPages / surah.totalPages) * 100));
+                const leftAyahs = leftPages === 0 ? 0 : Math.max(1, Math.round((leftPages / surah.totalPages) * surah.ayahs));
+
+                if (leftPages === 0) completedSurahsCount++;
+                else if (savedPages > 0) inProgressSurahsCount++;
+
+                return {
+                    ...surah,
+                    savedPages,
+                    leftPages,
+                    leftAyahs,
+                    percent
+                };
+            });
+
+            const rawPercent = (totalSavedPages / 604) * 100;
+            const overallPercent = totalSavedPages === 0 ? "0%" : `${rawPercent.toFixed(1)}%`;
+            const overallPercentNumeric = Math.min(100, rawPercent);
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const start = new Date((appState.plan.startDate || getTodayISO()) + 'T00:00:00');
+            start.setHours(0, 0, 0, 0);
+
+            const diffDays = Math.round((today.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+            const elapsedDays = diffDays < 0 ? 0 : diffDays;
+            const dailyTarget = Math.max(0.25, Number(appState.plan.dailyQuarters) || 1);
+
+            const expectedQuarters = Math.min(240, Math.round(elapsedDays * dailyTarget * 10) / 10);
+            const scheduleDiff = Math.round((totalSavedQuarters - expectedQuarters) * 10) / 10;
+
+            const daysNeeded = Math.ceil(remainingQuarters / dailyTarget);
+            const estDateObj = new Date(today);
+            estDateObj.setDate(estDateObj.getDate() + daysNeeded);
+            const estDateStr = remainingQuarters === 0
+                ? "مبارك الختمة! 🎉"
+                : estDateObj.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+
+            return {
+                masteredCount,
+                reviewCount,
+                inProgressCount,
+                notStartedCount,
+                totalSavedQuarters,
+                remainingQuarters,
+                totalSavedPages,
+                remainingPages,
+                completedSurahsCount,
+                inProgressSurahsCount,
+                overallPercent,
+                overallPercentNumeric,
+                expectedQuarters,
+                scheduleDiff,
+                daysNeeded,
+                estDateStr,
+                juzStats,
+                surahComputed
+            };
+        }
+
+        // =========================================================================
+        // 5. محرك صفحة المراجعة اليومية (Daily Review Engine)
+        // =========================================================================
+        function getTodayReviewedIds() {
+            const todayISO = getTodayISO();
+            const list = appState.dailyReviewLog[todayISO];
+            return Array.isArray(list) ? list : [];
+        }
+
+        function computeReviewStreak() {
+            let streak = 0;
+            const todayISO = getTodayISO();
+            const todayCount = (appState.dailyReviewLog[todayISO] || []).length;
+
+            // إذا راجع اليوم نبدأ العد من اليوم، وإلا نتحقق من الأمس
+            let offset = todayCount > 0 ? 0 : -1;
+            while (true) {
+                const dateKey = getDateOffsetISO(offset);
+                const count = (appState.dailyReviewLog[dateKey] || []).length;
+                if (count > 0) {
+                    streak++;
+                    offset--;
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        function buildDailyReviewQueue() {
+            const todayReviewedSet = new Set(getTodayReviewedIds());
+
+            // جلب جميع الأرباع المحفوظة (مُتقن أو يحتاج مراجعة)
+            const memorizedQuarters = QUARTERS_META.filter(q => {
+                const st = getQuarterData(q.id).status;
+                return st === 'mastered' || st === 'review';
+            }).map(q => ({
+                meta: q,
+                data: getQuarterData(q.id)
+            }));
+
+            // تحديد أحدث 5 أرباع تم حفظها لتصنيفها كـ "المراجعة القريبة / الربط"
+            const sortedByRecentMem = [...memorizedQuarters].sort((a, b) => {
+                const orderA = a.data.memorizedOrder || a.meta.id;
+                const orderB = b.data.memorizedOrder || b.meta.id;
+                return orderB - orderA;
+            });
+            const recentMemIds = new Set(sortedByRecentMem.slice(0, 5).map(item => item.meta.id));
+
+            // استبعاد ما تمّت مراجعته اليوم من قائمة الانتظار
+            const pending = memorizedQuarters.filter(item => !todayReviewedSet.has(item.meta.id));
+
+            // تصنيف كل ربع حسب الأولوية:
+            // 1 = يحتاج تثبيت عاجل (status === 'review')
+            // 2 = المراجعة القريبة / الربط (ضمن أحدث 5 أرباع محفوظة)
+            // 3 = المراجعة البعيدة (مرتبة بالأقدم مراجعة)
+            const categorized = pending.map(item => {
+                let category = 'distant';
+                let priority = 3;
+                if (item.data.status === 'review') {
+                    category = 'urgent';
+                    priority = 1;
+                } else if (recentMemIds.has(item.meta.id)) {
+                    category = 'recent';
+                    priority = 2;
+                }
+                return {
+                    ...item,
+                    category,
+                    priority
+                };
+            });
+
+            categorized.sort((a, b) => {
+                if (a.priority !== b.priority) return a.priority - b.priority;
+                const dateA = a.data.lastReviewISO || '0000-00-00';
+                const dateB = b.data.lastReviewISO || '0000-00-00';
+                if (dateA !== dateB) return dateA.localeCompare(dateB);
+                return a.meta.id - b.meta.id;
+            });
+
+            return {
+                totalMemorized: memorizedQuarters.length,
+                allPending: categorized
+            };
+        }
+
+        function renderDailyReviewPage(precomputedStats) {
+            const stats = precomputedStats || computeAnalytics();
+            const target = Math.max(1, parseInt(appState.plan.reviewQuarters, 10) || 4);
+            const todayIds = getTodayReviewedIds();
+            const doneCount = todayIds.length;
+            const remainingCount = Math.max(0, target - doneCount);
+
+            // تحديث الشارات في شريط التنقل
+            document.getElementById('navReviewBadge').textContent = remainingCount;
+            document.getElementById('mobileReviewBadge').textContent = remainingCount;
+
+            // تاريخ اليوم
+            const todayFormatted = new Date().toLocaleDateString('ar-EG', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            document.getElementById('drTodayDateLabel').textContent = todayFormatted;
+            document.getElementById('drTargetDisplay').textContent = target;
+
+            // البطاقات الإحصائية الأربع
+            document.getElementById('drDoneToday').textContent = doneCount;
+            document.getElementById('drTargetSub').textContent = `/ ${target} أرباع`;
+            const pct = Math.min(100, Math.round((doneCount / target) * 100));
+            document.getElementById('drProgressBar').style.width = `${pct}%`;
+
+            document.getElementById('drRemainingToday').textContent = remainingCount;
+            document.getElementById('drRemainingNote').textContent = remainingCount === 0
+                ? "أتممت ورد المراجعة اليومي بحمد الله! 🎉"
+                : `متبقي ${remainingCount} أرباع لإتمام ورد اليوم`;
+
+            document.getElementById('drNeedsReviewCount').textContent = stats.reviewCount;
+            document.getElementById('drStreakCount').textContent = computeReviewStreak();
+
+            // بناء قائمة المراجعة المقترحة
+            const queueData = buildDailyReviewQueue();
+            const grid = document.getElementById('dailyReviewQueueGrid');
+
+            if (queueData.totalMemorized === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-8 sm:p-10 text-center border border-amber-200 shadow-sm space-y-4">
+                        <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-3xl mx-auto">📖</div>
+                        <h4 class="text-lg font-black text-emerald-950">لا توجد أرباع محفوظة بعد لجدولة مراجعتها</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">قم أولاً بتحديد الأرباع أو الأجزاء التي تحفظها حالياً، وسيقوم التطبيق تلقائياً بإنشاء جدول مراجعتك اليومية.</p>
+                        <div class="flex flex-wrap justify-center gap-2 pt-2">
+                            <button onclick="switchTab('quarters')" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition">
+                                تحديد الأرباع المحفوظة
+                            </button>
+                            <button onclick="switchTab('settings')" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl transition">
+                                ⚡ تحديد أجزاء سابقة دفعة واحدة
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                let filteredList = queueData.allPending;
+                if (currentDailyReviewFilter !== 'all') {
+                    filteredList = filteredList.filter(item => item.category === currentDailyReviewFilter);
+                }
+
+                // عدد البطاقات المعروضة في الجلسة الحالية
+                const desiredSlots = Math.max(remainingCount, 1) + extraReviewSlots;
+                const displayList = currentDailyReviewFilter === 'all'
+                    ? filteredList.slice(0, desiredSlots)
+                    : filteredList.slice(0, Math.max(desiredSlots, 8));
+
+                if (displayList.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-span-full bg-emerald-50 rounded-2xl p-8 text-center border border-emerald-200 space-y-3">
+                            <p class="text-3xl">🌟</p>
+                            <h4 class="text-base sm:text-lg font-black text-emerald-950">
+                                ${currentDailyReviewFilter === 'all' ? 'أحسنت! راجعت جميع أرباعك المحفوظة المتاحة اليوم' : 'لا توجد أرباع في هذه الفئة حالياً'}
+                            </h4>
+                            <p class="text-xs text-emerald-800">يمكنك التبديل إلى "الكل" أو تسجيل حفظ جديد من تبويب الأرباع.</p>
+                        </div>
+                    `;
+                } else {
+                    const catBadgeMap = {
+                        urgent: { text: 'تحتاج تثبيت عاجل 🔁', cls: 'bg-rose-100 text-rose-800 border-rose-200' },
+                        recent: { text: 'المراجعة القريبة (الربط) 🔗', cls: 'bg-amber-100 text-amber-900 border-amber-200' },
+                        distant: { text: 'المراجعة البعيدة 📜', cls: 'bg-emerald-100 text-emerald-900 border-emerald-200' }
+                    };
+
+                    grid.innerHTML = displayList.map(item => {
+                        const q = item.meta;
+                        const d = item.data;
+                        const badge = catBadgeMap[item.category];
+                        const isUrgent = item.category === 'urgent';
+
+                        return `
+                        <div class="bg-white rounded-2xl border ${isUrgent ? 'border-rose-300' : 'border-slate-200'} p-4 sm:p-5 shadow-sm flex flex-col justify-between space-y-4 transition hover:shadow-md">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="bg-emerald-950 text-amber-300 text-xs font-black px-2.5 py-1 rounded-lg">ربع ${q.id}</span>
+                                        <span class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-lg">الجزء ${q.juz} • الحزب ${q.hizb}</span>
+                                    </div>
+                                    <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${badge.cls}">
+                                        ${badge.text}
+                                    </span>
+                                </div>
+
+                                <div class="pt-1">
+                                    <h4 class="text-lg font-black text-slate-900">${q.surahNames}</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5">${q.label} • المصحف صـ ${q.startPage}${q.endPage > q.startPage ? ' - ' + q.endPage : ''}</p>
+                                </div>
+
+                                <div class="flex items-center gap-3 text-[11px] font-bold text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                                    <span>عدد المراجعات السابقة: <strong class="text-emerald-800">${d.reviews || 0}</strong></span>
+                                    <span>•</span>
+                                    <span>آخر مراجعة: <strong class="text-slate-700">${d.lastReview || 'لم يُراجع بعد'}</strong></span>
+                                </div>
+
+                                ${d.note ? `<p class="text-xs text-amber-900 bg-amber-50/80 border border-amber-200/70 px-3 py-1.5 rounded-xl">📝 ${escapeHtml(d.note)}</p>` : ''}
+                            </div>
+
+                            <!-- أزرار تسجيل مراجعة اليوم -->
+                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                                <button onclick="completeDailyReviewQuarter(${q.id}, 'mastered')" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                                    ✅ مُتقن
+                                </button>
+                                <button onclick="completeDailyReviewQuarter(${q.id}, 'review')" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-extrabold py-2.5 px-3 rounded-xl text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                                    🔁 يحتاج تكرار
+                                </button>
+                            </div>
+                        </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // عرض ما تمّت مراجعته اليوم
+            document.getElementById('drCompletedTodayBadge').textContent = `${doneCount} أرباع`;
+            const completedListEl = document.getElementById('drCompletedTodayList');
+            if (doneCount === 0) {
+                completedListEl.innerHTML = `
+                    <div class="bg-slate-50 rounded-xl p-6 text-center text-xs text-slate-500 font-bold">
+                        لم تسجل مراجعة أي ربع اليوم بعد. ابدأ بـ "ورد المراجعة اليومي" أعلاه!
+                    </div>
+                `;
+            } else {
+                completedListEl.innerHTML = todayIds.map(qId => {
+                    const q = QUARTERS_META[qId - 1];
+                    const d = getQuarterData(qId);
+                    if (!q) return '';
+                    return `
+                    <div class="flex items-center justify-between gap-3 bg-emerald-50/60 border border-emerald-200 rounded-xl px-3.5 py-2.5">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-black text-xs text-emerald-950">ربع ${q.id}</span>
+                                <span class="text-xs font-bold text-slate-700">${q.surahNames}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${d.status === 'mastered' ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-200 text-amber-900'}">
+                                    ${d.status === 'mastered' ? 'مُتقن 🌟' : 'يحتاج تكرار 🔁'}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">الجزء ${q.juz} • صـ ${q.startPage}-${q.endPage}</p>
+                        </div>
+                        <button onclick="undoDailyReviewQuarter(${q.id})" class="text-xs font-bold text-slate-500 hover:text-red-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg transition">
+                            تراجع ↺
+                        </button>
+                    </div>
+                    `;
+                }).join('');
+            }
+
+            // عرض سجل آخر 7 أيام
+            const historyEl = document.getElementById('drHistoryList');
+            const daysHtml = [];
+            for (let i = 0; i < 7; i++) {
+                const iso = getDateOffsetISO(-i);
+                const count = (appState.dailyReviewLog[iso] || []).length;
+                const dObj = new Date(iso + 'T00:00:00');
+                const dayName = i === 0 ? 'اليوم' : i === 1 ? 'أمس' : dObj.toLocaleDateString('ar-EG', { weekday: 'long', month: 'short', day: 'numeric' });
+                const barPct = Math.min(100, Math.round((count / target) * 100));
+
+                daysHtml.push(`
+                <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-2.5">
+                    <span class="text-xs font-bold text-slate-700 w-28 shrink-0">${dayName}</span>
+                    <div class="flex-1 bg-slate-200 h-2 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full ${count >= target ? 'bg-emerald-600' : 'bg-amber-500'}" style="width: ${barPct}%"></div>
+                    </div>
+                    <span class="text-xs font-black ${count > 0 ? 'text-emerald-800' : 'text-slate-400'} w-16 text-left">${count} ربع</span>
+                </div>
+                `);
+            }
+            historyEl.innerHTML = daysHtml.join('');
+        }
+
+        function completeDailyReviewQuarter(qId, newMasteryStatus) {
+            const current = getQuarterData(qId);
+            const todayStr = new Date().toLocaleDateString('ar-EG', { month: 'numeric', day: 'numeric' });
+            const todayISO = getTodayISO();
+
+            undoStash[qId] = { ...current };
+            appState.quarters[qId] = {
+                ...current,
+                status: newMasteryStatus,
+                reviews: (current.reviews || 0) + 1,
+                lastReview: todayStr,
+                lastReviewISO: todayISO
+            };
+
+            // إضافة الربع إلى سجل مراجعة اليوم
+            const todayList = getTodayReviewedIds();
+            if (!todayList.includes(qId)) {
+                appState.dailyReviewLog[todayISO] = [...todayList, qId];
+            }
+
+            syncPagesFromQuarterChange(qId, newMasteryStatus);
+            saveState();
+            refreshAllUI();
+
+            const msg = newMasteryStatus === 'mastered'
+                ? `تمت مراجعة الربع (${qId}) وتثبيته كمُتقن 🌟`
+                : `تمت مراجعة الربع (${qId}) وإدراجه للتكرار القادم 🔁`;
+            showToast(msg);
+        }
+
+        function undoDailyReviewQuarter(qId) {
+            const todayISO = getTodayISO();
+            const todayList = getTodayReviewedIds().filter(id => id !== qId);
+            appState.dailyReviewLog[todayISO] = todayList;
+
+            const current = getQuarterData(qId);
+            appState.quarters[qId] = undoStash[qId] || { ...current, reviews: Math.max(0, (current.reviews || 1) - 1) };
+            delete undoStash[qId];
+
+            saveState();
+            refreshAllUI();
+            showToast(`تم التراجع عن تسجيل مراجعة الربع (${qId}) اليوم`);
+        }
+
+        function changeDailyReviewTarget(delta) {
+            const current = parseInt(appState.plan.reviewQuarters, 10) || 4;
+            const next = Math.min(40, Math.max(1, current + delta));
+            appState.plan.reviewQuarters = next;
+            document.getElementById('planReviewQuarters').value = next;
+            saveState();
+            refreshAllUI();
+        }
+
+        function loadMoreDailyReviewQuarters() {
+            extraReviewSlots += 2;
+            renderDailyReviewPage();
+            showToast("تمت إضافة ربعين إضافيين لجدول مراجعة اليوم");
+        }
+
+        function setDailyReviewFilter(filterKey) {
+            currentDailyReviewFilter = filterKey;
+            document.querySelectorAll('.dr-filter-btn').forEach(btn => {
+                btn.classList.toggle('seg-on', btn.dataset.drFilter === filterKey);
+            });
+            renderDailyReviewPage();
+        }
+
+        // =========================================================================
+        // 6. تحديث كامل واجهة المستخدم
+        // =========================================================================
+        function refreshAllUI() {
+            const stats = computeAnalytics();
+
+            // 1. بطاقات KPI
+            document.getElementById('kpiPercent').textContent = stats.overallPercent;
+            document.getElementById('kpiPercentBar').style.width = `${stats.overallPercentNumeric}%`;
+
+            document.getElementById('kpiQuarters').textContent = stats.totalSavedQuarters;
+            document.getElementById('kpiQuartersLeft').textContent = `متبقي ${stats.remainingQuarters} ربع`;
+
+            document.getElementById('kpiPages').textContent = stats.totalSavedPages;
+            document.getElementById('kpiPagesLeft').textContent = `متبقي ${stats.remainingPages} صفحة`;
+
+            document.getElementById('kpiSurahs').textContent = stats.completedSurahsCount;
+            document.getElementById('kpiSurahsInProgress').textContent = `${stats.inProgressSurahsCount} سورة قيد الحفظ`;
+
+            document.getElementById('kpiEstDate').textContent = stats.estDateStr;
+            document.getElementById('kpiDaysLeft').textContent = stats.remainingQuarters === 0
+                ? "أتممت حفظ القرآن كاملاً"
+                : `متبقي ${stats.daysNeeded} يوم بالورد الحالي`;
+
+            // 2. مؤشر الجدول وشريط الحالة
+            const diffValEl = document.getElementById('kpiDiffValue');
+            const diffStripe = document.getElementById('kpiDiffStripe');
+            const diffEmoji = document.getElementById('kpiDiffEmoji');
+            const banner = document.getElementById('statusBanner');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusPill = document.getElementById('statusPill');
+            const statusDesc = document.getElementById('statusDesc');
+
+            if (stats.totalSavedQuarters === 240) {
+                diffValEl.textContent = "مكتمل 100%";
+                diffValEl.className = "text-lg sm:text-xl font-black text-emerald-700";
+                diffEmoji.textContent = "👑";
+                banner.className = "rounded-2xl p-4 sm:p-5 border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-amber-50 border-amber-300 text-amber-950";
+                statusIcon.className = "w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl shrink-0 shadow";
+                statusIcon.textContent = "👑";
+                statusTitle.textContent = "هنيئاً لك ختم كتاب الله كاملاً!";
+                statusPill.textContent = "خاتم للقرآن";
+                statusDesc.textContent = "حافظ على ورد المراجعة اليومي لتثبيت الحفظ وإتقان المتشابهات.";
+            } else if (stats.scheduleDiff > 0) {
+                diffValEl.textContent = `+${stats.scheduleDiff} ربع`;
+                diffValEl.className = "text-lg sm:text-xl font-black text-emerald-700";
+                diffStripe.className = "absolute top-0 right-0 w-1.5 h-full bg-emerald-500";
+                diffEmoji.textContent = "🚀";
+
+                banner.className = "rounded-2xl p-4 sm:p-5 border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-emerald-50 border-emerald-200 text-emerald-950";
+                statusIcon.className = "w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shrink-0 shadow";
+                statusIcon.textContent = "🚀";
+                statusTitle.textContent = `ما شاء الله! أنت متقدم عن خطتك بمقدار ${stats.scheduleDiff} ربع`;
+                statusPill.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900";
+                statusPill.textContent = "متقدم عن الجدول";
+                statusDesc.textContent = `المستهدف حتى اليوم ${stats.expectedQuarters} ربع، ومحفوظك الفعلي ${stats.totalSavedQuarters} ربع.`;
+            } else if (stats.scheduleDiff < 0) {
+                const behind = Math.abs(stats.scheduleDiff);
+                diffValEl.textContent = `-${behind} ربع`;
+                diffValEl.className = "text-lg sm:text-xl font-black text-amber-700";
+                diffStripe.className = "absolute top-0 right-0 w-1.5 h-full bg-amber-500";
+                diffEmoji.textContent = "⏳";
+
+                banner.className = "rounded-2xl p-4 sm:p-5 border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-amber-50/90 border-amber-300 text-amber-950";
+                statusIcon.className = "w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl shrink-0 shadow";
+                statusIcon.textContent = "⚡";
+                statusTitle.textContent = `لديك تأخير بمقدار ${behind} ربع عن الخطة`;
+                statusPill.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900";
+                statusPill.textContent = "يحتاج تعويض";
+                statusDesc.textContent = `المستهدف حتى اليوم ${stats.expectedQuarters} ربع، ومحفوظك الحالي ${stats.totalSavedQuarters} ربع.`;
+            } else {
+                diffValEl.textContent = "0 (منتظم)";
+                diffValEl.className = "text-lg sm:text-xl font-black text-emerald-700";
+                diffStripe.className = "absolute top-0 right-0 w-1.5 h-full bg-emerald-500";
+                diffEmoji.textContent = "⚖️";
+
+                banner.className = "rounded-2xl p-4 sm:p-5 border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-emerald-50 border-emerald-200 text-emerald-950";
+                statusIcon.className = "w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center text-2xl shrink-0 shadow";
+                statusIcon.textContent = "✨";
+                statusTitle.textContent = "أنت تسير بانتظام تام وفق خطتك المحددة";
+                statusPill.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900";
+                statusPill.textContent = "منتظم 100%";
+                statusDesc.textContent = `أتممت ${stats.totalSavedQuarters} ربع (${stats.totalSavedPages} صفحة) من المصحف الشريف.`;
+            }
+
+            // 3. تحديث رسم SVG الدائري ووسيلة الإيضاح
+            updateSvgCharts(stats);
+
+            // 4. تحديث ويدجت "فاضل قد إيه في السورة؟"
+            renderQuickSurahWidget(stats);
+
+            // 5. تحديث صفحة المراجعة اليومية
+            renderDailyReviewPage(stats);
+
+            // 6. تحديث تبويب الأرباع والسور
+            const cur = document.querySelector('.tab-content:not(.hidden)');
+            if (cur && cur.id === 'tab-quarters') renderQuartersList();
+            if (cur && cur.id === 'tab-surahs') renderSurahsTable(stats);
+            renderNextMemo();
+        }
+
+        // =========================================================================
+        // 7. الرسوم البيانية التفاعلية بـ SVG و HTML
+        // =========================================================================
+        function updateSvgCharts(stats) {
+            document.getElementById('legendMastered').textContent = stats.masteredCount;
+            document.getElementById('legendReview').textContent = stats.reviewCount;
+            document.getElementById('legendProgress').textContent = stats.inProgressCount;
+            document.getElementById('legendNone').textContent = stats.notStartedCount;
+            document.getElementById('ringCenterCount').textContent = stats.totalSavedQuarters;
+
+            const C = 289.03;
+            const mLen = (stats.masteredCount / 240) * C;
+            const rLen = (stats.reviewCount / 240) * C;
+            const pLen = (stats.inProgressCount / 240) * C;
+
+            document.getElementById('ringMastered').setAttribute('stroke-dasharray', `${mLen} ${C}`);
+            document.getElementById('ringReview').setAttribute('stroke-dasharray', `${mLen + rLen} ${C}`);
+            document.getElementById('ringProgress').setAttribute('stroke-dasharray', `${mLen + rLen + pLen} ${C}`);
+
+            const juzGrid = document.getElementById('juzGridChart');
+            juzGrid.innerHTML = stats.juzStats.map((j, idx) => {
+                const juzNum = idx + 1;
+                const savedPct = (j.saved / 8) * 100;
+                const progPct = (j.inProgress / 8) * 100;
+                const isFull = j.saved === 8;
+
+                return `
+                <button onclick="openJuzQuarters(${juzNum})" title="الجزء ${juzNum}: ${j.saved} من 8 أرباع محفوظة" class="group flex flex-col items-center p-2 rounded-xl border ${isFull ? 'border-emerald-400 bg-emerald-50/70' : 'border-slate-200 bg-slate-50/60 hover:border-amber-400'} transition">
+                    <div class="w-full h-16 bg-slate-200/80 rounded-lg overflow-hidden flex flex-col-reverse p-0.5">
+                        <div class="w-full bg-emerald-600 rounded-sm transition-all duration-300" style="height: ${savedPct}%"></div>
+                        <div class="w-full bg-amber-400 rounded-sm transition-all duration-300" style="height: ${progPct}%"></div>
+                    </div>
+                    <span class="text-[11px] font-extrabold mt-1.5 ${isFull ? 'text-emerald-800' : 'text-slate-700'}">ج ${juzNum}</span>
+                    <span class="text-[10px] font-bold text-slate-400">${j.saved}/8</span>
+                </button>
+                `;
+            }).join('');
+        }
+
+        let nextMemoId = null;
+        function renderNextMemo() {
+            const all = QUARTERS_META.map(q => ({ q, d: getQuarterData(q.id) }));
+            const isSaved = x => x.d.status === 'mastered' || x.d.status === 'review';
+            const unsaved = all.filter(x => !isSaved(x));
+            const bar = document.getElementById('nextMemoBar');
+            if (!unsaved.length) { bar.classList.add('hidden'); return; }
+            bar.classList.remove('hidden');
+            const last = all.filter(x => isSaved(x) && x.d.memorizedOrder > 0).sort((a, b) => b.d.memorizedOrder - a.d.memorizedOrder)[0];
+            const ref = last ? last.q.id : 0;
+            const prog = unsaved.filter(x => x.d.status === 'in_progress');
+            const pool = prog.length ? prog : unsaved;
+            const pick = [...pool].sort((a, b) => Math.abs(a.q.id - ref) - Math.abs(b.q.id - ref) || a.q.id - b.q.id)[0].q;
+            nextMemoId = pick.id;
+            document.getElementById('nextMemoText').textContent = `ربع ${pick.id} • ${pick.surahNames} • صـ ${pick.startPage}${pick.endPage > pick.startPage ? '-' + pick.endPage : ''}`;
+        }
+        function nextMemoDone() {
+            if (!nextMemoId) return;
+            const id = nextMemoId;
+            setQuarterStatus(id, 'mastered');
+            showToast(`تم تسجيل حفظ الربع (${id}) 🌟`);
+        }
+
+        function openJuzQuarters(juzNum) {
+            document.getElementById('quarterJuzFilter').value = String(juzNum);
+            switchTab('quarters');
+        }
+
+        // =========================================================================
+        // 8. ويدجت "فاضل قد إيه في السورة؟" وأزرار التعديل المتزامنة
+        // =========================================================================
+        function renderQuickSurahWidget(precomputedStats) {
+            const stats = precomputedStats || computeAnalytics();
+            const select = document.getElementById('quickSurahSelect');
+            const selectedId = Number(select.value) || 2;
+            const surah = stats.surahComputed.find(s => s.id === selectedId) || stats.surahComputed[1];
+
+            document.getElementById('qsMeta').textContent = `الجزء ${surah.juz} • صفحات ${surah.startPage} إلى ${surah.endPage}`;
+            document.getElementById('qsName').textContent = `سورة ${surah.name}`;
+            document.getElementById('qsPercent').textContent = `${surah.percent}%`;
+            document.getElementById('qsSavedLabel').textContent = `المحفوظ: ${surah.savedPages} صفحة`;
+            document.getElementById('qsRemLabel').textContent = surah.leftPages === 0
+                ? "اكتملت السورة بحمد الله ✅"
+                : `فاضل في السورة: ${surah.leftPages} صفحة`;
+            document.getElementById('qsProgressBar').style.width = `${surah.percent}%`;
+
+            document.getElementById('qsTotalPages').textContent = surah.totalPages;
+            document.getElementById('qsSavedPages').textContent = surah.savedPages;
+            document.getElementById('qsLeftPages').textContent = surah.leftPages;
+            document.getElementById('qsLeftAyahs').textContent = surah.leftAyahs;
+
+            const completeBtn = document.getElementById('qsCompleteBtn');
+            if (surah.leftPages === 0) {
+                completeBtn.textContent = "إلغاء إتمام السورة ↺";
+                completeBtn.className = "px-3.5 py-1.5 rounded-xl bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs shadow-sm transition";
+            } else {
+                completeBtn.textContent = "إتمام السورة ✓";
+                completeBtn.className = "px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition";
+            }
+        }
+
+        function setSurahSavedPagesCount(surahId, targetCount) {
+            const surah = SURAHS_DATA.find(s => s.id === surahId);
+            if (!surah) return;
+            const clamped = Math.min(surah.totalPages, Math.max(0, Math.round(targetCount)));
+            const pageSet = new Set(appState.memorizedPages);
+
+            for (let p = surah.startPage; p <= surah.endPage; p++) {
+                pageSet.delete(p);
+            }
+            for (let i = 0; i < clamped; i++) {
+                pageSet.add(surah.startPage + i);
+            }
+
+            appState.memorizedPages = Array.from(pageSet).sort((a, b) => a - b);
+            syncQuartersFromPagesChange();
+            saveState();
+            refreshAllUI();
+        }
+
+        function adjustQuickSurahPages(delta) {
+            const surahId = Number(document.getElementById('quickSurahSelect').value) || 2;
+            const stats = computeAnalytics();
+            const surah = stats.surahComputed.find(s => s.id === surahId);
+            if (!surah) return;
+
+            const nextVal = Math.min(surah.totalPages, Math.max(0, surah.savedPages + delta));
+            setSurahSavedPagesCount(surahId, nextVal);
+            showToast(`تم تحديث سورة ${surah.name}: ${nextVal} من ${surah.totalPages} صفحة`);
+        }
+
+        function addOneQuarterInQuickSurah() {
+            const surahId = Number(document.getElementById('quickSurahSelect').value) || 2;
+            const surah = SURAHS_DATA.find(s => s.id === surahId);
+            if (!surah) return;
+
+            const nextQuarter = QUARTERS_META.find(q => {
+                const overlaps = q.endPage >= surah.startPage && q.startPage <= surah.endPage;
+                const st = getQuarterData(q.id).status;
+                return overlaps && st !== 'mastered' && st !== 'review';
+            });
+
+            if (!nextQuarter) {
+                showToast(`جميع أرباع سورة ${surah.name} محفوظة بالفعل! 🌟`);
+                return;
+            }
+
+            setQuarterStatus(nextQuarter.id, 'mastered');
+            showToast(`تم تسجيل حفظ الربع (${nextQuarter.id}) في سورة ${surah.name} 🌟`);
+        }
+
+        function toggleQuickSurahComplete() {
+            const surahId = Number(document.getElementById('quickSurahSelect').value) || 2;
+            const stats = computeAnalytics();
+            const surah = stats.surahComputed.find(s => s.id === surahId);
+            if (!surah) return;
+
+            if (surah.leftPages === 0) {
+                setSurahSavedPagesCount(surahId, 0);
+                showToast(`تم إلغاء تحديد حفظ سورة ${surah.name}`);
+            } else {
+                setSurahSavedPagesCount(surahId, surah.totalPages);
+                showToast(`مبارك! تم إتمام سورة ${surah.name} وتحديث الأرباع ونسبة الختمة 🎉`);
+            }
+        }
+
+        // =========================================================================
+        // 9. تبويب الأرباع الـ 240
+        // =========================================================================
+        function renderQuartersList() {
+            const search = document.getElementById('quarterSearchInput').value.trim().toLowerCase();
+            const juzFilter = document.getElementById('quarterJuzFilter').value;
+            const statusFilter = document.getElementById('quarterStatusFilter').value;
+
+            const bulkBar = document.getElementById('bulkJuzBar');
+            if (juzFilter !== 'all') {
+                bulkBar.classList.remove('hidden');
+                document.getElementById('bulkJuzLabel').textContent = `إجراءات سريعة للجزء (${juzFilter}):`;
+            } else {
+                bulkBar.classList.add('hidden');
+            }
+
+            const filtered = QUARTERS_META.filter(q => {
+                const data = getQuarterData(q.id);
+                if (juzFilter !== 'all' && q.juz !== Number(juzFilter)) return false;
+                if (statusFilter !== 'all' && data.status !== statusFilter) return false;
+                if (search) {
+                    const matchText = `ربع ${q.id} جزء ${q.juz} حزب ${q.hizb} ${q.surahNames} صفحة ${q.startPage} ${data.note}`.toLowerCase();
+                    if (!matchText.includes(search)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('quartersFilteredCount').textContent = `عرض ${filtered.length} من 240 ربع`;
+
+            const grid = document.getElementById('quartersGrid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200">
+                        <p class="text-3xl mb-2">🔍</p>
+                        <p class="font-bold text-slate-700">لا توجد أرباع مطابقة لخيارات البحث الحالية</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(q => {
+                const d = getQuarterData(q.id);
+                const cardBorder = d.status === 'mastered' ? 'border-emerald-400 bg-emerald-50/25'
+                    : d.status === 'review' ? 'border-amber-400 bg-amber-50/25'
+                    : d.status === 'in_progress' ? 'border-sky-300 bg-sky-50/25'
+                    : 'border-slate-200 bg-white';
+
+                return `
+                <div class="rounded-2xl border ${cardBorder} p-4 shadow-sm flex flex-col justify-between space-y-3 transition-all">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="bg-emerald-900 text-amber-300 text-xs font-extrabold px-2.5 py-0.5 rounded-lg">ربع ${q.id}</span>
+                                <span class="bg-slate-100 text-slate-700 text-xs font-bold px-2 py-0.5 rounded-lg">الجزء ${q.juz} • الحزب ${q.hizb}</span>
+                            </div>
+                            <h4 class="font-bold text-base text-slate-900 mt-1.5">${q.surahNames}</h4>
+                            <p class="text-xs text-slate-500">${q.label} • المصحف صـ ${q.startPage}${q.endPage > q.startPage ? ' - ' + q.endPage : ''}</p>
+                        </div>
+
+                        <button onclick="incrementQuarterReview(${q.id})" title="تسجيل مراجعة اليوم" class="shrink-0 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 px-2.5 py-1.5 rounded-xl text-center transition">
+                            <span class="block text-[10px] font-bold">مراجعة</span>
+                            <span class="text-sm font-extrabold">+1 (${d.reviews})</span>
+                        </button>
+                    </div>
+
+                    <div class="pt-1 flex items-center gap-2">
+                        <select onchange="setQuarterStatus(${q.id}, this.value)" class="flex-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold focus:outline-none ${{mastered:'bg-emerald-600 text-white border-emerald-600',review:'bg-amber-500 text-white border-amber-500',in_progress:'bg-sky-600 text-white border-sky-600'}[d.status] || 'bg-white text-slate-600 border-slate-200'}">
+                            <option class="text-slate-800" value="mastered" ${d.status === 'mastered' ? 'selected' : ''}>مُتقن 🌟</option>
+                            <option class="text-slate-800" value="review" ${d.status === 'review' ? 'selected' : ''}>مراجعة 🔁</option>
+                            <option class="text-slate-800" value="in_progress" ${d.status === 'in_progress' ? 'selected' : ''}>أحفظه ⏳</option>
+                            <option class="text-slate-800" value="not_started" ${d.status === 'not_started' ? 'selected' : ''}>لم يُحفظ</option>
+                        </select>
+                        ${d.lastReview ? `<span class="text-[10px] text-slate-400 font-semibold shrink-0">آخر: ${d.lastReview}</span>` : ''}
+                    </div>
+                    <details class="text-xs" ${d.note ? 'open' : ''}>
+                        <summary class="cursor-pointer text-slate-400 font-bold select-none">📝 ملاحظة</summary>
+                        <input type="text" value="${escapeHtml(d.note)}" onchange="updateQuarterNote(${q.id}, this.value)" placeholder="المتشابهات أو التثبيت..." class="mt-1.5 w-full bg-white/90 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-600">
+                    </details>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function setQuarterStatus(qId, newStatus) {
+            const current = getQuarterData(qId);
+            const todayStr = new Date().toLocaleDateString('ar-EG', { month: 'numeric', day: 'numeric' });
+            const todayISO = getTodayISO();
+            const isMemorizedNow = (newStatus === 'mastered' || newStatus === 'review');
+
+            appState.quarters[qId] = {
+                ...current,
+                status: newStatus,
+                lastReview: isMemorizedNow ? todayStr : current.lastReview,
+                lastReviewISO: isMemorizedNow ? todayISO : current.lastReviewISO,
+                memorizedOrder: isMemorizedNow ? (current.memorizedOrder || getNextMemorizedOrder()) : 0
+            };
+            syncPagesFromQuarterChange(qId, newStatus);
+            saveState();
+            refreshAllUI();
+        }
+
+        function incrementQuarterReview(qId) {
+            const current = getQuarterData(qId);
+            const todayStr = new Date().toLocaleDateString('ar-EG', { month: 'numeric', day: 'numeric' });
+            const todayISO = getTodayISO();
+            const nextStatus = current.status === 'not_started' ? 'review' : current.status;
+
+            appState.quarters[qId] = {
+                ...current,
+                status: nextStatus,
+                reviews: (current.reviews || 0) + 1,
+                lastReview: todayStr,
+                lastReviewISO: todayISO,
+                memorizedOrder: current.memorizedOrder || getNextMemorizedOrder()
+            };
+
+            const todayList = getTodayReviewedIds();
+            if (!todayList.includes(qId)) {
+                appState.dailyReviewLog[todayISO] = [...todayList, qId];
+            }
+
+            syncPagesFromQuarterChange(qId, nextStatus);
+            saveState();
+            refreshAllUI();
+            showToast(`تم تسجيل مراجعة للربع (${qId}) — إجمالي المراجعات: ${appState.quarters[qId].reviews}`);
+        }
+
+        function updateQuarterNote(qId, noteVal) {
+            const current = getQuarterData(qId);
+            appState.quarters[qId] = {
+                ...current,
+                note: noteVal.trim()
+            };
+            saveState();
+        }
+
+        function bulkUpdateJuz(status) {
+            const juzNum = Number(document.getElementById('quarterJuzFilter').value);
+            if (!juzNum) return;
+            if (status === 'not_started' && !confirm(`إلغاء حفظ الجزء ${juzNum} بالكامل؟`)) return;
+            const todayStr = new Date().toLocaleDateString('ar-EG', { month: 'numeric', day: 'numeric' });
+            const todayISO = getTodayISO();
+
+            QUARTERS_META.filter(q => q.juz === juzNum).forEach(q => {
+                const current = getQuarterData(q.id);
+                const isMem = status !== 'not_started';
+                appState.quarters[q.id] = {
+                    ...current,
+                    status,
+                    lastReview: isMem ? todayStr : '',
+                    lastReviewISO: isMem ? todayISO : '',
+                    memorizedOrder: isMem ? (current.memorizedOrder || getNextMemorizedOrder()) : 0
+                };
+                syncPagesFromQuarterChange(q.id, status);
+            });
+
+            saveState();
+            refreshAllUI();
+            showToast(`تم تحديث جميع أرباع وصفحات الجزء (${juzNum}) بنجاح`);
+        }
+
+        // =========================================================================
+        // 10. تبويب السور الـ 114
+        // =========================================================================
+        function renderSurahsTable(precomputedStats) {
+            const stats = precomputedStats || computeAnalytics();
+            const search = document.getElementById('surahSearchInput').value.trim();
+            const filter = document.getElementById('surahStatusFilter').value;
+
+            const filtered = stats.surahComputed.filter(s => {
+                if (search && !s.name.includes(search) && String(s.id) !== search) return false;
+                if (filter === 'completed' && s.leftPages > 0) return false;
+                if (filter === 'in_progress' && (s.savedPages === 0 || s.leftPages === 0)) return false;
+                if (filter === 'not_started' && s.savedPages > 0) return false;
+                return true;
+            });
+
+            const tbody = document.getElementById('surahsTableBody');
+            tbody.innerHTML = filtered.map(s => {
+                const isDone = s.leftPages === 0;
+                return `
+                <tr class="hover:bg-slate-50/90 transition ${isDone ? 'bg-emerald-50/30' : ''}">
+                    <td class="py-3 px-4 font-bold text-slate-400 text-xs">${s.id}</td>
+                    <td class="py-3 px-4">
+                        <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                            <span>${s.name}</span>
+                            ${isDone ? '<span class="text-xs text-emerald-600">✅</span>' : ''}
+                        </div>
+                        <span class="text-[11px] text-slate-400">${s.ayahs} آية • صـ ${s.startPage}-${s.endPage}</span>
+                    </td>
+                    <td class="py-3 px-3 text-center text-xs font-bold text-slate-600">ج ${s.juz}</td>
+                    <td class="py-3 px-3 text-center font-bold text-slate-700">${s.totalPages}</td>
+                    <td class="py-3 px-3">
+                        <div class="flex items-center justify-center gap-1.5">
+                            <input type="number" min="0" max="${s.totalPages}" value="${s.savedPages}" onchange="setSurahSavedPagesCount(${s.id}, Number(this.value))" class="w-12 text-center bg-white border border-slate-300 rounded-lg py-1 text-xs font-extrabold text-emerald-900">
+                        </div>
+                    </td>
+                    <td class="py-3 px-3 text-center">
+                        ${isDone
+                            ? '<span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-full">مكتملة 🎉</span>'
+                            : `<div class="text-xs font-extrabold text-amber-700">فاضل ${s.leftPages} صفحة</div>
+                               <div class="text-[10px] text-slate-400">(~${s.leftAyahs} آية)</div>`
+                        }
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1 bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full ${isDone ? 'bg-emerald-600' : 'bg-amber-500'}" style="width: ${s.percent}%"></div>
+                            </div>
+                            <span class="text-xs font-extrabold text-slate-700 w-9 text-left">${s.percent}%</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-3 text-center">
+                        <button onclick="setSurahSavedPagesCount(${s.id}, ${isDone ? 0 : s.totalPages})" class="text-xs font-bold px-2.5 py-1 rounded-lg border transition ${isDone ? 'bg-white border-slate-300 text-slate-600 hover:bg-slate-100' : 'bg-emerald-700 border-emerald-700 text-white hover:bg-emerald-800'}">
+                            ${isDone ? 'إلغاء' : 'إتمام ✓'}
+                        </button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 11. إعدادات الخطة والإعداد السريع والتصدير
+        // =========================================================================
+        function initSettingsForm() {
+            document.getElementById('planStartDate').value = appState.plan.startDate;
+            document.getElementById('planDailyQuarters').value = appState.plan.dailyQuarters;
+            document.getElementById('planReviewQuarters').value = appState.plan.reviewQuarters;
+        }
+
+        function setDailyTargetPreset(val) {
+            document.getElementById('planDailyQuarters').value = val;
+        }
+
+        function savePlanSettings() {
+            const startDate = document.getElementById('planStartDate').value;
+            const dailyQuarters = parseFloat(document.getElementById('planDailyQuarters').value);
+            const reviewQuarters = parseInt(document.getElementById('planReviewQuarters').value, 10);
+
+            if (!startDate || isNaN(dailyQuarters) || dailyQuarters <= 0) {
+                showToast("يرجى إدخال تاريخ بداية وورد يومي صحيح", "⚠️");
+                return;
+            }
+
+            appState.plan = {
+                startDate,
+                dailyQuarters,
+                reviewQuarters: isNaN(reviewQuarters) ? 4 : reviewQuarters
+            };
+            saveState();
+            refreshAllUI();
+            showToast("تم حفظ إعدادات خطتك وتحديث مؤشرات التقدم والمراجعة");
+        }
+
+        function applyQuickJuzRange(status) {
+            const fromJuz = Number(document.getElementById('quickRangeFrom').value);
+            const toJuz = Number(document.getElementById('quickRangeTo').value);
+            const minJ = Math.min(fromJuz, toJuz);
+            const maxJ = Math.max(fromJuz, toJuz);
+            const todayStr = new Date().toLocaleDateString('ar-EG', { month: 'numeric', day: 'numeric' });
+            const todayISO = getTodayISO();
+
+            QUARTERS_META.filter(q => q.juz >= minJ && q.juz <= maxJ).forEach(q => {
+                const current = getQuarterData(q.id);
+                appState.quarters[q.id] = {
+                    ...current,
+                    status,
+                    lastReview: todayStr,
+                    lastReviewISO: todayISO,
+                    memorizedOrder: current.memorizedOrder || getNextMemorizedOrder()
+                };
+                syncPagesFromQuarterChange(q.id, status);
+            });
+
+            saveState();
+            refreshAllUI();
+            showToast(`تم تحديد الأجزاء من ${minJ} إلى ${maxJ} وتحديث كافة المؤشرات 🎉`);
+        }
+
+        function exportCSV() {
+            const statusMap = {
+                mastered: 'محفوظ ومُتقن',
+                review: 'محفوظ ويحتاج مراجعة',
+                in_progress: 'قيد الحفظ',
+                not_started: 'لم يُحفظ'
+            };
+
+            let csv = "\uFEFFرقم الربع,الجزء,الحزب,السورة,من صفحة,إلى صفحة,حالة الحفظ,عدد المراجعات,آخر مراجعة,ملاحظات\n";
+            QUARTERS_META.forEach(q => {
+                const d = getQuarterData(q.id);
+                const noteClean = `"${(d.note || '').replace(/"/g, '""')}"`;
+                csv += `${q.id},${q.juz},${q.hizb},"${q.surahNames}",${q.startPage},${q.endPage},"${statusMap[d.status]}",${d.reviews},"${d.lastReview}",${noteClean}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `متابعة_ختمة_القرآن_${getTodayISO()}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast("تم تصدير ملف Excel (CSV) بنجاح 📊");
+        }
+
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `نسخة_احتياطية_رفيق_الختمة_${getTodayISO()}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast("تم تحميل النسخة الاحتياطية JSON بنجاح 📥");
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported || typeof imported !== 'object' || !imported.quarters) {
+                        throw new Error("صيغة غير صالحة");
+                    }
+                    appState = {
+                        plan: { ...defaultState.plan, ...(imported.plan || {}) },
+                        memorizedPages: Array.isArray(imported.memorizedPages) ? imported.memorizedPages : [],
+                        quarters: imported.quarters || {},
+                        dailyReviewLog: imported.dailyReviewLog || {}
+                    };
+                    saveState();
+                    initSettingsForm();
+                    refreshAllUI();
+                    showToast("تمت استعادة بياناتك بنجاح! 🎉");
+                } catch (err) {
+                    showToast("تعذر قراءة الملف، تأكد أنه نسخة احتياطية صحيحة", "❌");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function toggleResetConfirm(show) {
+            const box = document.getElementById('resetConfirmBox');
+            if (show) box.classList.remove('hidden');
+            else box.classList.add('hidden');
+        }
+
+        function confirmResetAll() {
+            appState = JSON.parse(JSON.stringify(defaultState));
+            extraReviewSlots = 0;
+            saveState();
+            initSettingsForm();
+            toggleResetConfirm(false);
+            refreshAllUI();
+            showToast("تم تصفير جميع السجلات والبدء من جديد");
+        }
+
+        // =========================================================================
+        // 12. التنقل والأدوات المساعدة
+        // =========================================================================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('text-emerald-100', 'hover:bg-emerald-900');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-emerald-100', 'hover:bg-emerald-900');
+                }
+            });
+
+            document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('text-amber-400', 'font-bold');
+                    btn.classList.remove('text-emerald-200', 'font-semibold');
+                } else {
+                    btn.classList.remove('text-amber-400', 'font-bold');
+                    btn.classList.add('text-emerald-200', 'font-semibold');
+                }
+            });
+
+            try { localStorage.setItem('rafiq_tab', tabName); } catch (e) {}
+            refreshAllUI();
+        }
+
+        let toastTimer = null;
+        function showToast(msg, icon = "✅") {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            document.getElementById('toastIcon').textContent = icon;
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        // تثبيت التطبيق (PWA)
+        let deferredInstall = null;
+        const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        function showInstallBtn(show) { document.getElementById('installBtn').classList.toggle('hidden', !show); }
+        window.addEventListener('beforeinstallprompt', e => {
+            e.preventDefault();
+            deferredInstall = e;
+            if (!isStandalone()) showInstallBtn(true);
+        });
+        window.addEventListener('appinstalled', () => {
+            deferredInstall = null;
+            showInstallBtn(false);
+            showToast('تم تثبيت التطبيق 🎉');
+        });
+        async function installApp() {
+            if (deferredInstall) {
+                deferredInstall.prompt();
+                await deferredInstall.userChoice;
+                deferredInstall = null;
+                showInstallBtn(false);
+                return;
+            }
+            alert(isIOS
+                ? 'لتثبيت التطبيق على الآيفون: افتح الموقع في Safari، اضغط زر المشاركة، ثم اختر "إضافة إلى الشاشة الرئيسية".'
+                : 'لتثبيت التطبيق: من قائمة المتصفح اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".');
+        }
+        if (isIOS && !isStandalone()) showInstallBtn(true);
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+        }
+
+        // التهيئة عند فتح الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            const quickSelect = document.getElementById('quickSurahSelect');
+            quickSelect.innerHTML = SURAHS_DATA.map(s =>
+                `<option value="${s.id}" ${s.id === 2 ? 'selected' : ''}>${s.id}. سورة ${s.name}</option>`
+            ).join('');
+
+            const juzFilter = document.getElementById('quarterJuzFilter');
+            const rangeFrom = document.getElementById('quickRangeFrom');
+            const rangeTo = document.getElementById('quickRangeTo');
+
+            for (let i = 1; i <= 30; i++) {
+                const opt = document.createElement('option');
+                opt.value = String(i);
+                opt.textContent = `الجزء ${i} (أرباع ${(i - 1) * 8 + 1} - ${i * 8})`;
+                juzFilter.appendChild(opt);
+
+                const optF = document.createElement('option');
+                optF.value = String(i);
+                optF.textContent = `الجزء ${i}`;
+                rangeFrom.appendChild(optF);
+
+                const optT = document.createElement('option');
+                optT.value = String(i);
+                optT.textContent = `الجزء ${i}`;
+                rangeTo.appendChild(optT);
+            }
+
+            initSettingsForm();
+            let t = 'dashboard';
+            try { t = localStorage.getItem('rafiq_tab') || t; } catch (e) {}
+            if (!document.getElementById('tab-' + t)) t = 'dashboard';
+            switchTab(t);
+        });
+    </script>
+</body>
+</html>
